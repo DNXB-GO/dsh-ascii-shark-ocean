@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const en = JSON.parse(await readFile(resolve(root, 'locale/en.json'), 'utf8'));
 const zh = JSON.parse(await readFile(resolve(root, 'locale/zh.json'), 'utf8'));
-const icon = await readFile(resolve(root, 'icon.svg'));
+const icon = await readFile(resolve(root, 'icon.png'));
 const repository = 'https://github.com/DNXB-GO/dsh-ascii-shark-ocean';
 const commit = (process.argv[2] || execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: root, encoding: 'utf8',
@@ -38,7 +38,7 @@ const plugin = {
   name: manifest.name,
   title: { en: en.meta.title, zh: zh.meta.title },
   description: { en: en.meta.description, zh: zh.meta.description },
-  icon: `data:image/svg+xml;base64,${icon.toString('base64')}`,
+  icon: `data:image/png;base64,${icon.toString('base64')}`,
   author: 'DNXB-GO',
   homepage: manifest.homepage,
   repository: { url: repository },

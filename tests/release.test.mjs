@@ -110,7 +110,7 @@ test('plugin index names this package version against an immutable Git commit', 
   assert.equal(version.source.url, 'https://github.com/DNXB-GO/dsh-ascii-shark-ocean');
   assert.match(version.source.commit, /^[0-9a-f]{40}$/);
   assert.equal(version.engines.dsh, manifest.engines.dsh);
-  assert.match(plugin.icon, /^data:image\/svg\+xml;base64,/);
+  assert.match(plugin.icon, /^data:image\/png;base64,/);
 });
 
 test('donation image is copied into the package and shown in both READMEs', async () => {
@@ -123,4 +123,16 @@ test('donation image is copied into the package and shown in both READMEs', asyn
     assert.match(text, /!\[[^\]]+\]\(docs\/donate-wechat\.jpg\)/);
   }
   assert.ok(manifest.files.includes('docs'));
+});
+
+test('plugin logo is the same PNG used by the SiYuan ASCII Sharks plugin', async () => {
+  const icon = await readFile(resolve(root, 'icon.png'));
+  assert.equal(icon.length, 22075);
+  assert.deepEqual([...icon.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(icon.readUInt32BE(16), 160);
+  assert.equal(icon.readUInt32BE(20), 160);
+  for (const file of ['README.md', 'README.en.md']) {
+    const text = await readFile(resolve(root, file), 'utf8');
+    assert.match(text, /!\[icon\]\(icon\.png\)/);
+  }
 });

@@ -4,7 +4,7 @@
 
 A live ASCII shark and companion-fish ocean behind DeepSeek Harness. It follows the light and dark theme and lets you tune the number of sharks and fish, cell density, frame rate, backdrop opacity and conversation-paper opacity. A local cross-window sync bridge is available as an opt-in experiment.
 
-![icon](icon.svg)
+![icon](icon.png)
 
 ## Requirements and compatibility
 

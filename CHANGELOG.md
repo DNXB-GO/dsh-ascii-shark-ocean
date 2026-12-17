@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 — shared logo
+
+- Replaced the DSH plugin's original SVG logo with the exact 160×160 PNG logo
+  used by the SiYuan ASCII Sharks plugin (`icon.png`).
+- Updated package exports, READMEs, validation and the inline index icon.
+
 ## 1.1.1 — donation image
 
 - Added the optional WeChat donation image from the SiYuan ASCII Sharks

@@ -11,7 +11,7 @@ const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'
 const fail = (message) => { throw new Error(message); };
 
 const required = [
-  'index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md',
+  'index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'README.md',
   'README.en.md', 'CHANGELOG.md', 'LICENSE', 'LICENSE.ascii-sharks', 'NOTICE.md',
   'locale/en.json', 'locale/zh.json', 'index.json', 'docs/donate-wechat.jpg',
 ];
@@ -24,7 +24,7 @@ if (manifest.engines?.dsh !== testedDsh) fail(`unexpected engines.dsh: ${manifes
 if (!manifest.repository?.url?.includes('github.com/DNXB-GO/dsh-ascii-shark-ocean')) {
   fail('repository metadata does not name the DNXB-GO project');
 }
-if (!manifest.files?.includes('client.js') || !manifest.files?.includes('icon.svg')
+if (!manifest.files?.includes('client.js') || !manifest.files?.includes('icon.png')
   || !manifest.files?.includes('LICENSE.ascii-sharks') || !manifest.files?.includes('index.json')) {
   fail('package files allowlist is missing a publishable resource');
 }
@@ -81,9 +81,11 @@ for (const locale of ['en', 'zh']) {
   }
 }
 
-const icon = await readFile(resolve(root, 'icon.svg'));
-if (!icon.toString('utf8').startsWith('<svg') || (await stat(resolve(root, 'icon.svg'))).size > 256 * 1024) {
-  fail('icon.svg is not a valid-sized SVG resource');
+const icon = await readFile(resolve(root, 'icon.png'));
+if (icon[0] !== 0x89 || icon[1] !== 0x50 || icon[2] !== 0x4e || icon[3] !== 0x47
+  || icon.readUInt32BE(16) !== 160 || icon.readUInt32BE(20) !== 160
+  || (await stat(resolve(root, 'icon.png'))).size > 256 * 1024) {
+  fail('icon.png is not the expected valid-sized PNG resource');
 }
 
 for (const readme of ['README.md', 'README.en.md']) {
