@@ -67,7 +67,7 @@ test('normalizeConfig defaults, clamps and validates every setting', () => {
   assert.equal(normalizeConfig({ sharkCount: 3.6 }).sharkCount, 4);
 });
 
-test('generated host styles are namespaced and do not use removed private classes', () => {
+test('generated host styles are namespaced and include the pinned host-shell selectors', () => {
   const { buildStyles } = loadInternals();
   const config = {
     sharkCount: 5, fishCount: 95, cellWidth: 8, fps: 60,
@@ -82,9 +82,9 @@ test('generated host styles are namespaced and do not use removed private classe
   assert.match(light, /data-shell-overlay/);
   assert.match(light, /data-shell-bottom/);
   assert.match(light, /data-conversation-content/);
-  for (const removed of ['XNZzAa_root', 'JZLxKW_card', 'kiGsTW_root']) {
-    assert.equal(light.includes(removed), false);
-  }
+  assert.match(light, /Div:has|div:has/);
+  assert.match(light, /_scrollBody/);
+  assert.match(light, /JZLxKW_card/);
 });
 
 test('sync session is single-flight, bounded and cancellable', () => {

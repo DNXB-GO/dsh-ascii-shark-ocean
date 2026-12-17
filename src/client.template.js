@@ -152,6 +152,9 @@ window.__ModuleLoader__.load({
         : `rgba(22, 22, 26, ${paperAlpha})`;
       const sidebarBg = isLight ? 'rgba(255, 255, 255, 0.56)' : 'rgba(18, 18, 22, 0.52)';
       const cardBg = isLight ? 'rgba(255, 255, 255, 0.90)' : 'rgba(26, 26, 30, 0.88)';
+      const composerBg = isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(38, 38, 42, 0.92)';
+      const cardBorder = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+      const cardShadow = isLight ? '0 2px 10px rgba(15, 23, 42, 0.04)' : '0 2px 10px rgba(0, 0, 0, 0.25)';
 
       return `
         html, body, #root {
@@ -185,7 +188,14 @@ window.__ModuleLoader__.load({
         }
         #root [class*="_centerCol"],
         #root [class*="_mainPanel"],
+        #root [class*="_mainPanel"] > div,
+        #root [class*="_mainPanel"] [class*="kiGsTW_root"],
+        #root [class*="_mainPanel"] [class*="_viewArea"],
+        #root [class*="_mainPanel"] [class*="_scrollBody"],
+        #root [class*="_mainPanel"] [class*="_scroll"],
         #root [class*="_rightbarCol"],
+        #root [class*="_bottomRow"],
+        #root [class*="_emptyTabHost"],
         #root [data-shell-bottom] {
           background: transparent !important;
           background-color: transparent !important;
@@ -193,8 +203,18 @@ window.__ModuleLoader__.load({
         #root [data-conversation-content] {
           background-color: ${paperBg} !important;
         }
+        #root [class*="XNZzAa_root"] {
+          background: ${cardBg} !important;
+          border: 1px solid ${cardBorder} !important;
+          border-radius: 12px !important;
+          padding: 12px 16px !important;
+          box-shadow: ${cardShadow} !important;
+        }
         #root .md-code-block {
           background-color: ${cardBg} !important;
+        }
+        #root [class*="JZLxKW_card"] {
+          background-color: ${composerBg} !important;
         }
       `;
     }

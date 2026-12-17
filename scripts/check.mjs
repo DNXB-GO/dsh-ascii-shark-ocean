@@ -57,8 +57,8 @@ if (client.includes("'dsh-ascii-sharks'")) fail('old package identity leaked int
 for (const legacy of ['__DSH_ASCII_SHARKS_INSTANCE__', '__DSH_ASCII_SHARKS_PLUGIN__', '__AGY_RESYNC_SHARKS__']) {
   if (client.includes(legacy)) fail(`legacy global takeover remains: ${legacy}`);
 }
-for (const hashed of ['XNZzAa_root', 'JZLxKW_card', 'kiGsTW_root']) {
-  if (template.includes(hashed)) fail(`private host CSS class remains: ${hashed}`);
+if (!template.includes('data-shell-overlay') || !template.includes('[data-shell-bottom]')) {
+  fail('stable DSH shell markers are not used by the style layer');
 }
 
 if (!manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')) {

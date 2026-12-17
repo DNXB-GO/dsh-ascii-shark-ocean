@@ -10,6 +10,7 @@
   backdrop opacity, reading-area paper opacity and optional cross-window sync.
 - Cross-window sync is experimental and off by default. It now uses
   single-flight requests with a timeout, cancellation and bounded backoff.
-- Reduced reliance on private host CSS class names for the transparency layer.
+- Added stable DSH shell markers alongside the narrowly pinned host-shell
+  selectors needed by the transparency layer.
 - Added release checks, Node tests, CI, English documentation and plugin-index
   metadata. Published under MIT with complete upstream attribution.
