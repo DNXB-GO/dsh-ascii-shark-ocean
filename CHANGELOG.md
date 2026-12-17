@@ -11,7 +11,7 @@
   `syncEnabled: true` migrates to connecting at the default URL.
 - Added live listener status and port-conflict messages, with bounded request
   sizes, client counts, dimensions and expiry; the listener is released on
-  disable, role change, port change and processor shutdown.
+  disable, role change, port change and plugin shutdown.
 - Added coordinator, HTTP protocol and Host-service tests, and documented the
   privacy, compatibility and remote-Host boundaries.
 
