@@ -93,7 +93,12 @@ export class SyncCoordinator {
     this.clients.set(id, client);
     this.recompute(now, false);
     const latest = this.clients.get(id);
-    return { ...(latest?.lastSync ?? this.world), server: SYNC_SERVER_ID, protocol: SYNC_PROTOCOL_VERSION };
+    return {
+      ...(latest?.lastSync ?? this.world),
+      server: SYNC_SERVER_ID,
+      protocol: SYNC_PROTOCOL_VERSION,
+      clients: this.clients.size,
+    };
   }
 
   remove(id, now = this.now()) {

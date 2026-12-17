@@ -18,7 +18,7 @@ function loadInternals() {
   };
   const instrumented = template.replace(
     "return { inject: ['slots', 'theme', 'configForms', 'locale'], apply };",
-    "return { __test: { normalizeConfig, buildStyles, normalizeSyncUrl, normalizeSyncMode, normalizeSyncPort, validateSyncSettings }, inject: ['slots', 'theme', 'configForms', 'locale'], apply };",
+    "return { __test: { normalizeConfig, normalizeAppearanceConfig, normalizeSyncPreferences, buildStyles, normalizeSyncUrl, normalizeSyncPort, validateSyncSettings, syncStatusView }, inject: ['slots', 'theme', 'configForms', 'locale'], apply };",
   );
   assert.notEqual(instrumented, template, 'test instrumentation point moved');
   vm.runInNewContext(instrumented, sandbox, { filename: 'client.template.js' });
@@ -52,7 +52,7 @@ test('normalizeConfig defaults, clamps and validates every setting', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(normalizeConfig({}))), {
     sharkCount: 5, fishCount: 95, cellWidth: 8, fps: 60,
     opacity: 94, paperOpacity: 84, syncEnabled: false,
-    syncMode: 'off', syncUrl: 'http://127.0.0.1:47621/sync', syncListenPort: 47621,
+    syncRole: 'auto', syncUrl: 'http://127.0.0.1:47621/sync', syncListenPort: 47621,
   });
   const clamped = normalizeConfig({
     sharkCount: 99, fishCount: -5, cellWidth: '12', fps: '15',
@@ -65,13 +65,31 @@ test('normalizeConfig defaults, clamps and validates every setting', () => {
   assert.equal(clamped.opacity, 100);
   assert.equal(clamped.paperOpacity, 40);
   assert.equal(clamped.syncEnabled, false);
-  assert.equal(clamped.syncMode, 'off');
+  assert.equal(clamped.syncRole, 'auto');
   assert.equal(normalizeConfig({ fps: 31, sharkCount: 3.6 }).fps, 60);
   assert.equal(normalizeConfig({ sharkCount: 3.6 }).sharkCount, 4);
-  assert.equal(normalizeConfig({ syncEnabled: true }).syncMode, 'client');
-  assert.equal(normalizeConfig({ syncMode: 'server', syncListenPort: '5000' }).syncMode, 'server');
-  assert.equal(normalizeConfig({ syncMode: 'server', syncListenPort: '5000' }).syncListenPort, 5000);
-  assert.equal(normalizeConfig({ syncMode: 'bogus' }).syncMode, 'off');
+});
+
+test('sync switch and role migrate from v1.1 and v1.2 without losing a custom role', () => {
+  const { normalizeSyncPreferences } = loadInternals();
+  const defaults = normalizeSyncPreferences({});
+  assert.equal(defaults.syncEnabled, false);
+  assert.equal(defaults.syncRole, 'auto');
+  assert.equal(normalizeSyncPreferences({ syncEnabled: true }).syncRole, 'auto');
+  const legacyServer = normalizeSyncPreferences({ syncMode: 'server', syncListenPort: 5000 });
+  assert.equal(legacyServer.syncEnabled, true);
+  assert.equal(legacyServer.syncRole, 'server');
+  assert.equal(legacyServer.syncListenPort, 5000);
+  assert.equal(normalizeSyncPreferences({ syncMode: 'bogus' }).syncEnabled, false);
+  const offButRemembered = normalizeSyncPreferences({
+    syncEnabled: false, syncRole: 'client', syncMode: 'off', syncUrl: 'http://127.0.0.1:5001/sync',
+  });
+  assert.equal(offButRemembered.syncEnabled, false);
+  assert.equal(offButRemembered.syncRole, 'client');
+  assert.equal(offButRemembered.syncUrl, 'http://127.0.0.1:5001/sync');
+  const legacyClient = normalizeSyncPreferences({ syncEnabled: false, syncMode: 'client', syncRole: 'auto' });
+  assert.equal(legacyClient.syncEnabled, true);
+  assert.equal(legacyClient.syncRole, 'client');
 });
 
 test('sync URL and role validation only accepts loopback endpoints', () => {
@@ -86,14 +104,39 @@ test('sync URL and role validation only accepts loopback endpoints', () => {
     'http://127.0.0.1:47621/other', 'http://127.0.0.1:47621/sync?token=x',
     'http://127.0.0.1:47621/sync#part',
   ]) assert.equal(normalizeSyncUrl(invalid), null, invalid);
-  assert.equal(validateSyncSettings({ syncMode: 'client', syncUrl: 'http://remote/sync' }), 'invalidUrl');
-  assert.equal(validateSyncSettings({ syncMode: 'server', syncListenPort: 80 }), 'invalidPort');
-  assert.equal(validateSyncSettings({ syncMode: 'server', syncListenPort: 47622 }), null);
-  assert.equal(validateSyncSettings({ syncMode: 'off' }), null);
+  assert.equal(validateSyncSettings({ syncEnabled: true, syncRole: 'client', syncUrl: 'http://remote/sync' }), 'invalidUrl');
+  assert.equal(validateSyncSettings({ syncEnabled: true, syncRole: 'server', syncListenPort: 80 }), 'invalidPort');
+  assert.equal(validateSyncSettings({ syncEnabled: true, syncRole: 'server', syncListenPort: 47622 }), null);
+  assert.equal(validateSyncSettings({ syncEnabled: false, syncRole: 'auto' }), null);
   assert.equal(normalizeSyncPort(''), 47621);
   assert.equal(normalizeSyncPort('40000'), 40000);
   assert.equal(normalizeSyncPort(10), 1024);
   assert.equal(normalizeSyncPort(99999), 65535);
+});
+
+test('sync status view derives a concise live status from the runtime store', () => {
+  const { syncStatusView } = loadInternals();
+  const off = { syncEnabled: false, syncRole: 'auto', syncListenPort: 47621 };
+  const on = { ...off, syncEnabled: true };
+  assert.equal(syncStatusView({ state: 'connected', count: 2 }, off).kind, 'off');
+  assert.equal(syncStatusView({ state: 'idle' }, on).labelKey, 'syncStateConnecting');
+  const connected = syncStatusView({ state: 'connected', count: 2 }, on);
+  assert.equal(connected.kind, 'connected');
+  assert.equal(connected.labelKey, 'syncStateConnected');
+  assert.equal(connected.count, 2);
+  assert.equal(syncStatusView({ state: 'connected', count: 1 }, on).count, null);
+  const serverDown = syncStatusView(
+    { state: 'disconnected', reason: 'port-conflict' },
+    { ...on, syncRole: 'server', syncListenPort: 47777 },
+  );
+  assert.equal(serverDown.kind, 'error');
+  assert.equal(serverDown.detailKey, 'syncErrorPort');
+  assert.equal(serverDown.detailPort, 47777);
+  const autoDown = syncStatusView(
+    { state: 'disconnected', reason: 'unavailable' },
+    on,
+  );
+  assert.equal(autoDown.detailKey, 'syncErrorUnavailable');
 });
 
 test('generated host styles are namespaced and include the pinned host-shell selectors', () => {

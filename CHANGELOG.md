@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0 — one-switch sync card
+
+- Replaced the visible role/URL/port form with a compact sync card: one switch,
+  a short purpose line, and a live connected/connecting/disconnected status
+  sourced from actual sync responses.
+- The switch now uses automatic sharing: join an existing compatible local
+  service, otherwise let the DSH Host serve the default loopback port.
+  Occupied default ports are expected when another compatible service owns
+  them; auto mode retries quietly and can take over when that service leaves.
+- Moved sharing mode, loopback URL, port, diagnostics and the privacy note into
+  a collapsed Advanced section. The switch and mode save immediately; the
+  scene settings keep their draft-and-Save flow and "Restore scene defaults".
+- Separated the remembered on/off state (`syncEnabled`) and role (`syncRole`)
+  from v1.2's `syncMode`; old roles and custom addresses migrate in place.
+- Sync sessions are independent React effects: changing mode, URL or port no
+  longer rebuilds the ocean engine. Added runtime status and migration tests.
+
 ## 1.2.0 — DSH-hosted cross-window sync
 
 - Replaced the single experimental sync switch with three roles: Off, Connect to

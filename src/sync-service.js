@@ -27,11 +27,14 @@ export function createHostSyncService({
     try {
       mode = readMode?.();
       const candidate = readPort?.();
-      if (Number.isInteger(candidate) && candidate >= 1024 && candidate <= 65535) port = candidate;
+      if (mode === 'server' && Number.isInteger(candidate) && candidate >= 1024 && candidate <= 65535) {
+        port = candidate;
+      }
     } catch (_) {
       // An unavailable config is treated as disabled.
     }
-    return { enabled: mode === 'server', port };
+    if (mode !== 'auto' && mode !== 'server') return { enabled: false, mode, port: SYNC_DEFAULT_PORT };
+    return { enabled: true, mode, port: mode === 'auto' ? SYNC_DEFAULT_PORT : port };
   }
 
   function clearRetry() {
@@ -87,6 +90,15 @@ export function createHostSyncService({
       log(`[dsh-ascii-shark-ocean] local sync service listening on 127.0.0.1:${running.port}`);
     } catch (error) {
       lastError = error;
+      if (desired.mode === 'auto' && error?.code === 'EADDRINUSE') {
+        // Another compatible DSH instance or the theme daemon already owns the
+        // default port. The client will join whoever answers there; retry
+        // quietly so this Host can take over if that service disappears.
+        status = 'waiting';
+        lastError = null;
+        scheduleRetry();
+        return;
+      }
       status = error?.code === 'EADDRINUSE' ? 'port-in-use' : 'error';
       const text = String(error?.message || error);
       if (text !== lastLoggedError) {

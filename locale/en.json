@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "ASCII shark ocean",
-    "description": "Paints a live ASCII shark and fish backdrop behind DeepSeek Harness and follows the light or dark theme. Open Settings → ASCII shark ocean to tune the scene and opacity. Cross-window sync can be off, connect to a loopback URL, or serve a local sync service on 127.0.0.1 for other DSH windows."
+    "description": "Paints a live ASCII shark and fish backdrop behind DeepSeek Harness and follows the light or dark theme. One switch shares the ocean between DSH windows on this computer; advanced settings can specify a local address or port."
   }
 }

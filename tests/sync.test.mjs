@@ -4,6 +4,7 @@ import { SyncCoordinator, SyncProtocolError } from '../src/sync-coordinator.js';
 import { SYNC_SERVER_ID } from '../src/sync-constants.js';
 import { startSyncHttpServer } from '../src/sync-server.js';
 import { createHostSyncService } from '../src/sync-service.js';
+import { resolveSyncPreferences } from '../src/sync-settings.js';
 
 const client = (id, sx, iw, ih = 900) => ({ id, appName: 'dsh', sx, sy: 0, iw, ih });
 
@@ -93,7 +94,8 @@ test('local HTTP server offers the compatible /sync protocol and health endpoint
     assert.equal(rightRes.status, 200);
     const right = await rightRes.json();
     assert.equal(right.fixedViewX, 800);
-    assert.equal(right.server, SYNC_SERVER_ID);
+  assert.equal(right.server, SYNC_SERVER_ID);
+  assert.equal(right.clients, 2);
     assert.equal(typeof right.epoch, 'number');
 
     const poll = await post(client('left', 0, 800));
@@ -222,4 +224,61 @@ test('host sync service starts, changes port, stops and retries a busy port', as
   await new Promise((resolve) => setTimeout(resolve, 40));
   assert.equal(retrying.state.status, 'listening');
   await retrying.dispose();
+});
+
+test('auto mode uses the default port, treats EADDRINUSE as expected, and retries quietly', async () => {
+  let attempts = 0;
+  let fail = true;
+  const logs = [];
+  const service = createHostSyncService({
+    readMode: () => 'auto',
+    readPort: () => 48099,
+    retryDelayMs: 12,
+    log: (message) => logs.push(message),
+    async startServer({ port }) {
+      attempts += 1;
+      assert.equal(port, 47621);
+      if (fail) {
+        const error = new Error('address already in use');
+        error.code = 'EADDRINUSE';
+        throw error;
+      }
+      return { port, close: async () => {} };
+    },
+  });
+  await service.reconcile();
+  assert.equal(service.state.status, 'waiting');
+  assert.equal(service.state.error, null);
+  assert.equal(logs.some((line) => /could not listen/.test(line)), false);
+  fail = false;
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.ok(attempts >= 2);
+  assert.equal(service.state.status, 'listening');
+  assert.equal(service.state.port, 47621);
+  await service.dispose();
+});
+
+test('Host sync preferences honor the new role switch before the legacy v1.2 mode', () => {
+  assert.deepEqual(resolveSyncPreferences({
+    enabled: false, role: 'auto', legacyMode: 'off',
+  }), {
+    enabled: false, role: 'auto', url: 'http://127.0.0.1:47621/sync', port: 47621,
+  });
+  const legacyServer = resolveSyncPreferences({
+    enabled: false, role: 'auto', legacyMode: 'server', port: 5000,
+  });
+  assert.equal(legacyServer.enabled, true);
+  assert.equal(legacyServer.role, 'server');
+  assert.equal(legacyServer.port, 5000);
+  const remembered = resolveSyncPreferences({
+    enabled: false, role: 'client', legacyMode: 'off', url: 'http://127.0.0.1:5001/sync',
+  });
+  assert.equal(remembered.enabled, false);
+  assert.equal(remembered.role, 'client');
+  const enabledClient = resolveSyncPreferences({
+    enabled: true, role: 'client', legacyMode: 'off',
+  });
+  assert.equal(enabledClient.enabled, true);
+  assert.equal(enabledClient.role, 'client');
+  assert.equal(resolveSyncPreferences({ enabled: true, role: 'bogus' }).role, 'auto');
 });

@@ -57,6 +57,9 @@ for (const needle of [
   'normalizeSyncUrl',
   'syncHealthUrlForPort',
   'SYNC_SERVER_ID',
+  'SyncSettingsCard',
+  'publishSyncRuntime',
+  'syncStatusView',
   'SHARK_POOL',
 ]) {
   if (!client.includes(needle)) fail(`client.js is missing ${needle}`);
@@ -85,7 +88,7 @@ const host = await readFile(resolve(root, 'index.js'), 'utf8');
 if (!host.includes(`export const name = '${expectedName}'`)) fail('Host plugin name is stale');
 const fields = [
   'sharkCount', 'fishCount', 'cellWidth', 'fps', 'opacity', 'paperOpacity',
-  'syncEnabled', 'syncMode', 'syncUrl', 'syncListenPort',
+  'syncEnabled', 'syncRole', 'syncMode', 'syncUrl', 'syncListenPort',
 ];
 for (const field of fields) {
   if (!host.includes(`${field}: Schema.`)) fail(`Config.${field} is missing`);
@@ -93,7 +96,10 @@ for (const field of fields) {
 if ((host.match(/\.volatile\(\)/g) || []).length !== fields.length) {
   fail('every Config field must be volatile for the settings form');
 }
-for (const module of ['sync-coordinator.js', 'sync-server.js', 'sync-service.js', 'sync-constants.js']) {
+for (const module of [
+  'sync-coordinator.js', 'sync-server.js', 'sync-service.js',
+  'sync-constants.js', 'sync-settings.js',
+]) {
   await access(resolve(root, 'src', module));
 }
 if (!host.includes('createHostSyncService')) fail('Host does not mount the local sync service');

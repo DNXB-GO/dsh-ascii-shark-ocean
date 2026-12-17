@@ -34,7 +34,7 @@ The index uses DSH plugin-index format 1. It lists only releases from this repos
 
 ## Settings
 
-Open **Settings → ASCII shark ocean**, or the configuration page in the plugin's details. Changes stay in a draft until **Save** applies them and persists them in the active DSH profile. **Discard** drops the draft. **Restore defaults** fills the draft and still requires **Save**.
+Open **Settings → ASCII shark ocean**, or the configuration page in the plugin's details. Scene changes stay in a draft until **Save** applies them and persists them in the active DSH profile. **Discard** drops the draft. **Restore scene defaults** only resets the scene fields. The **Cross-window sync** card above applies immediately and does not need the bottom Save button.
 
 | Setting | Range / step | Default | Purpose |
 | --- | --- | ---: | --- |
@@ -44,32 +44,30 @@ Open **Settings → ASCII shark ocean**, or the configuration page in the plugin
 | Frame rate `fps` | 15 / 30 / 60 | 60 | Target frame rate for the active foreground window |
 | Backdrop opacity `opacity` | 30%–100% | 94% | Canvas opacity |
 | Reading-area paper opacity `paperOpacity` | 40%–98% | 84% | Higher values improve text readability; lower values show more ocean |
-| Cross-window sync `syncMode` | off / connect / serve locally and join | off | Role described below |
-| Local sync URL `syncUrl` | loopback `http://…/sync` only | `http://127.0.0.1:47621/sync` | Used when connecting |
-| Local service port `syncListenPort` | integer 1024–65535 | 47621 | Bound to `127.0.0.1` while serving |
 
 The Host stores these fields in the current DSH profile. Settings render as read-only with a status message when the profile cannot be written.
 
 ## Cross-window sync
 
-Choose a role under **Cross-window sync** and save:
+Turn on **Cross-window sync** and DSH windows on the same computer automatically share one ocean. If no service is running, the local DSH Host starts the compatible service on `127.0.0.1:47621`, and this window joins it. If another DSH service or the original theme daemon already owns that default port, the plugin simply joins it instead of reporting a port conflict. If two Hosts enable it at once, only one can bind and the other becomes a client; when the serving instance exits, a waiting Host can bind and take over.
 
-- **Off** (default): neither sends nor serves shared-ocean data.
-- **Connect to a sync service**: every two seconds, submit a random client id, `appName: dsh`, window screen position `sx`/`sy` and viewport size `iw`/`ih` to the configured Local sync URL, then draw from the returned shared `seed / epoch` and viewport offset. The default is `http://127.0.0.1:47621/sync`; another local DSH plugin's URL works too.
-- **Serve locally and join it**: the plugin's Host half opens `/sync` on `127.0.0.1:<syncListenPort>`, and this window joins its own service as a client. After saving, the settings page shows the actual listener state, the URL to give other windows, or a “port is already in use” message. It never stops another program to claim a port. Other DSH instances can choose **Connect to a sync service** with that URL to share the same ocean.
+Below the switch you see only the real result: `Connecting…`, `Connected`, or `Not connected`. A window count appears when the service reports one; connections to the original theme daemon show just “Connected”. The purpose is explained in one short line; ports and URLs stay in **Advanced**:
 
-The service binds only `127.0.0.1`. `syncUrl` accepts only `http` URLs whose host is `127.x.x.x`, `localhost` or `[::1]` and whose path is `/sync`. The wire protocol is compatible with the original local theme daemon: `POST /sync`, `DELETE /sync?id=...`, plus a read-only `GET /sync/health` used by these settings to distinguish “listening” from “port belongs to another program”.
+- **Automatic (recommended)**: use the default `http://127.0.0.1:47621/sync`; join an existing service or start one locally when none exists.
+- **Connect to existing service**: connect only to the given loopback `http://…/sync` address without opening a port. `syncUrl` accepts `127.x.x.x`, `localhost`, `[::1]`, and its path must be `/sync`.
+- **Serve from this machine**: serve on `127.0.0.1:<syncListenPort>` (1024–65535) and join it from this window. Advanced shows the URL other windows can use. If another program owns that port, the status says not connected; the plugin never stops other programs.
 
-- The server keeps at most 8 active windows, removes windows that do not poll for 10 seconds, limits request bodies to 4096 bytes and geometry to bounded ranges. Polls time out after 1.5 seconds, never overlap from one client, and back off to at most 30 seconds.
-- Sync exchanges only window geometry, a random client id and animation seeds. It sends no conversation, files or account data, reads no files, and has no authentication. For compatibility the endpoint uses permissive CORS, so another local web page could technically post geometry to the loopback port. Never expose the port to a network.
-- Only one listener can own a port. The default `47621` may already belong to the separate theme daemon: choose **Connect** to use it, or stop it / pick a free port to serve from DSH. DSH does not silently stop or take over another service.
-- The SiYuan plugin currently hardcodes `47621`, so it can join a DSH service using that default port; a custom port requires a matching SiYuan change. Antigravity is still injected through the original theme daemon's CDP connection; this HTTP server does not take over that path.
-- Older DSH clients that hardcode `47621` only work with the default port. Give other instances this updated version to connect to a custom port through their own Local sync URL.
-- Disabling the plugin, changing role or changing the port closes the listener and releases the port. A failed bind is retried. There is no leader election or failover: if the serving window exits, others fall back to a local standalone ocean and you restart a service + reconnect to share again.
-- Browser and DSH Host must be on the same machine (true for Desktop). When a DSH Web Host is remote, `127.0.0.1` is that Host's loopback and cannot provide cross-machine sync.
-- A legacy `syncEnabled: true` migrates to **Connect to a sync service** using the default URL; after saving new settings, `syncMode` is authoritative.
+The switch and sharing mode save immediately. Address and port fields apply through their small **Apply** button or Enter. Legacy configuration migrates: v1.2 `syncMode: client/server` becomes an enabled connection in the same mode; v1.1 `syncEnabled: true` becomes automatic mode. The chosen role is remembered while the switch is off. The current stored fields are `syncEnabled`, `syncRole`, `syncUrl`, `syncListenPort` (and the legacy `syncMode` is cleared on the next write).
 
-Leave sync off unless you need it. Nothing selects a leader automatically or steals an occupied port.
+The protocol stays compatible with the original local theme daemon: `POST /sync`, `DELETE /sync?id=...`, and a read-only `GET /sync/health`. Requests stay on loopback and carry only a random client id, `appName: dsh`, screen position `sx/sy`, viewport `iw/ih`, and shared animation state — no conversation, files, or account data. It reads no files and has no authentication.
+
+- The server binds only `127.0.0.1`, keeps at most 8 active windows, removes windows idle for 10 seconds, and limits bodies to 4096 bytes and geometry to bounded ranges. Client polls time out after 1.5 seconds, never overlap, and back off to at most 30 seconds.
+- For compatibility the endpoint uses permissive CORS, so another local web page could theoretically post geometry to the loopback port. Never expose it to a network.
+- Automatic mode always uses the default port and address. For another port or local address, choose **Serve from this machine** or **Connect to existing service** in Advanced. SiYuan currently hardcodes `47621`, so it can join a DSH service on that default port; a custom port needs a matching SiYuan change. Antigravity is still injected by the original theme daemon over CDP; this HTTP service does not take over that path.
+- Older DSH clients only recognize `47621`; use a current version to connect to custom ports.
+- Disabling the plugin or switch, changing mode, or changing the port stops polling and releases the listener this plugin started. Browser and DSH Host must be on the same machine (true for Desktop). With a remote DSH Web Host, `127.0.0.1` is the Host's loopback, not cross-machine sync. This is for a trusted local machine: no remote transport and no authentication.
+
+Leave sync off unless you need it.
 
 ## Known limitations
 

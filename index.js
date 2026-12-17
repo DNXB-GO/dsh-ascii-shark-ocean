@@ -8,6 +8,8 @@
  */
 import Schema from '@deepseek-ai/schemastery';
 import { createHostSyncService } from './src/sync-service.js';
+import { resolveSyncPreferences } from './src/sync-settings.js';
+import { SYNC_DEFAULT_PORT } from './src/sync-constants.js';
 
 export const name = 'dsh-ascii-shark-ocean';
 
@@ -31,16 +33,19 @@ export const Config = Schema.object({
     .description('Reading-area paper mask opacity in percent (40–98)')
     .volatile(),
   syncEnabled: Schema.boolean().default(false)
-    .description('Deprecated: legacy shared-ocean toggle; migrated to syncMode=client')
+    .description('Whether local cross-window sharing is enabled')
+    .volatile(),
+  syncRole: Schema.union(['auto', 'client', 'server']).default('auto')
+    .description('Sharing role: auto, connect to a service, or serve locally')
     .volatile(),
   syncMode: Schema.union(['off', 'client', 'server']).default('off')
-    .description('Sync role: off, connect to a local service, or serve this machine')
+    .description('Legacy v1.2 mode; migrated automatically')
     .volatile(),
   syncUrl: Schema.string().default('http://127.0.0.1:47621/sync')
-    .description('Loopback HTTP endpoint used when syncMode is client')
+    .description('Loopback HTTP endpoint used when syncRole is client')
     .volatile(),
   syncListenPort: Schema.number().min(1024).max(65535).step(1).default(47621)
-    .description('Loopback port bound when syncMode is server')
+    .description('Loopback port bound when syncRole is server')
     .volatile(),
 });
 
@@ -62,8 +67,24 @@ export function apply(ctx, config) {
 
   ctx.effect(() => {
     const service = createHostSyncService({
-      readMode: () => readField('syncMode', 'off'),
-      readPort: () => readField('syncListenPort', 47621),
+      readMode: () => {
+        const state = resolveSyncPreferences({
+          enabled: readField('syncEnabled', false),
+          role: readField('syncRole', 'auto'),
+          legacyMode: readField('syncMode', 'off'),
+        });
+        return state.enabled && (state.role === 'auto' || state.role === 'server')
+          ? state.role : 'off';
+      },
+      readPort: () => {
+        const state = resolveSyncPreferences({
+          enabled: readField('syncEnabled', false),
+          role: readField('syncRole', 'auto'),
+          legacyMode: readField('syncMode', 'off'),
+          port: readField('syncListenPort', SYNC_DEFAULT_PORT),
+        });
+        return state.role === 'server' ? state.port : SYNC_DEFAULT_PORT;
+      },
     });
     const off = ctx.on('loader/volatile-update', () => { void service.reconcile(); });
     void service.reconcile();
