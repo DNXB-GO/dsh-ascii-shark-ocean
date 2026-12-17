@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 — DSH-hosted cross-window sync
+
+- Replaced the single experimental sync switch with three roles: Off, Connect to
+  a sync service, and Serve locally and join it.
+- A DSH Host half can now serve the compatible `/sync` protocol on
+  `127.0.0.1:<port>` for other DSH windows (and SiYuan's unchanged client on
+  port 47621), without a third-party theme daemon.
+- The client can use any validated loopback URL ending in `/sync`. The old
+  `syncEnabled: true` migrates to connecting at the default URL.
+- Added live listener status and port-conflict messages, with bounded request
+  sizes, client counts, dimensions and expiry; the listener is released on
+  disable, role change, port change and processor shutdown.
+- Added coordinator, HTTP protocol and Host-service tests, and documented the
+  privacy, compatibility and remote-Host boundaries.
+
 ## 1.1.2 — shared logo
 
 - Replaced the DSH plugin's original SVG logo with the exact 160×160 PNG logo

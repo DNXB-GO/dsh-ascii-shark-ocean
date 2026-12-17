@@ -14,10 +14,11 @@ function loadInternals() {
   let definition;
   const sandbox = {
     window: { __ModuleLoader__: { load(value) { definition = value; } } },
+    URL,
   };
   const instrumented = template.replace(
     "return { inject: ['slots', 'theme', 'configForms', 'locale'], apply };",
-    "return { __test: { normalizeConfig, buildStyles }, inject: ['slots', 'theme', 'configForms', 'locale'], apply };",
+    "return { __test: { normalizeConfig, buildStyles, normalizeSyncUrl, normalizeSyncMode, normalizeSyncPort, validateSyncSettings }, inject: ['slots', 'theme', 'configForms', 'locale'], apply };",
   );
   assert.notEqual(instrumented, template, 'test instrumentation point moved');
   vm.runInNewContext(instrumented, sandbox, { filename: 'client.template.js' });
@@ -51,6 +52,7 @@ test('normalizeConfig defaults, clamps and validates every setting', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(normalizeConfig({}))), {
     sharkCount: 5, fishCount: 95, cellWidth: 8, fps: 60,
     opacity: 94, paperOpacity: 84, syncEnabled: false,
+    syncMode: 'off', syncUrl: 'http://127.0.0.1:47621/sync', syncListenPort: 47621,
   });
   const clamped = normalizeConfig({
     sharkCount: 99, fishCount: -5, cellWidth: '12', fps: '15',
@@ -63,8 +65,35 @@ test('normalizeConfig defaults, clamps and validates every setting', () => {
   assert.equal(clamped.opacity, 100);
   assert.equal(clamped.paperOpacity, 40);
   assert.equal(clamped.syncEnabled, false);
+  assert.equal(clamped.syncMode, 'off');
   assert.equal(normalizeConfig({ fps: 31, sharkCount: 3.6 }).fps, 60);
   assert.equal(normalizeConfig({ sharkCount: 3.6 }).sharkCount, 4);
+  assert.equal(normalizeConfig({ syncEnabled: true }).syncMode, 'client');
+  assert.equal(normalizeConfig({ syncMode: 'server', syncListenPort: '5000' }).syncMode, 'server');
+  assert.equal(normalizeConfig({ syncMode: 'server', syncListenPort: '5000' }).syncListenPort, 5000);
+  assert.equal(normalizeConfig({ syncMode: 'bogus' }).syncMode, 'off');
+});
+
+test('sync URL and role validation only accepts loopback endpoints', () => {
+  const { normalizeSyncUrl, validateSyncSettings, normalizeSyncPort } = loadInternals();
+  assert.equal(normalizeSyncUrl('http://127.0.0.1:47621/sync'), 'http://127.0.0.1:47621/sync');
+  assert.equal(normalizeSyncUrl(' http://localhost:5000/sync/ '), 'http://localhost:5000/sync');
+  assert.equal(normalizeSyncUrl('http://[::1]:5000/sync'), 'http://[::1]:5000/sync');
+  assert.equal(normalizeSyncUrl('http://127.0.0.2:5000/sync'), 'http://127.0.0.2:5000/sync');
+  for (const invalid of [
+    '', 'not a url', 'https://127.0.0.1:47621/sync', 'http://example.com/sync',
+    'http://127.0.0.1.evil.example/sync', 'http://user:pass@127.0.0.1:47621/sync',
+    'http://127.0.0.1:47621/other', 'http://127.0.0.1:47621/sync?token=x',
+    'http://127.0.0.1:47621/sync#part',
+  ]) assert.equal(normalizeSyncUrl(invalid), null, invalid);
+  assert.equal(validateSyncSettings({ syncMode: 'client', syncUrl: 'http://remote/sync' }), 'invalidUrl');
+  assert.equal(validateSyncSettings({ syncMode: 'server', syncListenPort: 80 }), 'invalidPort');
+  assert.equal(validateSyncSettings({ syncMode: 'server', syncListenPort: 47622 }), null);
+  assert.equal(validateSyncSettings({ syncMode: 'off' }), null);
+  assert.equal(normalizeSyncPort(''), 47621);
+  assert.equal(normalizeSyncPort('40000'), 40000);
+  assert.equal(normalizeSyncPort(10), 1024);
+  assert.equal(normalizeSyncPort(99999), 65535);
 });
 
 test('generated host styles are namespaced and include the pinned host-shell selectors', () => {
@@ -95,6 +124,10 @@ test('sync session is single-flight, bounded and cancellable', () => {
   assert.match(template, /setTimeout\(poll, delay\)/);
   assert.doesNotMatch(template, /setInterval\(poll/);
   assert.match(template, /SYNC_BACKOFF_MAX_MS/);
+  assert.match(template, /requireOwnServer/);
+  assert.match(template, /SERVICE_ID|SYNC_SERVER_ID/);
+  assert.match(template, /syncHealthUrlForPort/);
+  assert.match(template, /normalizeSyncUrl/);
 });
 
 test('plugin index names this package version against an immutable Git commit', async () => {

@@ -1,0 +1,11 @@
+export const SYNC_DEFAULT_PORT = 47621;
+export const SYNC_DEFAULT_URL = 'http://127.0.0.1:47621/sync';
+export const SYNC_SERVER_ID = 'dsh-ascii-shark-ocean';
+export const SYNC_PROTOCOL_VERSION = 1;
+export const SYNC_HEALTH_PATH = '/sync/health';
+export const SYNC_CLIENT_TTL_MS = 10000;
+export const SYNC_EPOCH_STALE_MS = 15000;
+export const SYNC_MAX_CLIENTS = 8;
+export const SYNC_MAX_DIMENSION_PX = 12000;
+export const SYNC_MAX_COORDINATE_PX = 1000000;
+export const SYNC_MAX_BODY_BYTES = 4096;

@@ -3,9 +3,11 @@
  *
  * The browser half owns the rendering and reads these fields through the
  * client Config form (`configForms.get`). Volatile fields are editable live
- * through DSH Settings without reloading the plugin instance.
+ * through DSH Settings without reloading the plugin instance. This half also
+ * owns the optional loopback-only sync listener.
  */
 import Schema from '@deepseek-ai/schemastery';
+import { createHostSyncService } from './src/sync-service.js';
 
 export const name = 'dsh-ascii-shark-ocean';
 
@@ -29,13 +31,45 @@ export const Config = Schema.object({
     .description('Reading-area paper mask opacity in percent (40–98)')
     .volatile(),
   syncEnabled: Schema.boolean().default(false)
-    .description('Join the local cross-window shared ocean on 127.0.0.1:47621')
+    .description('Deprecated: legacy shared-ocean toggle; migrated to syncMode=client')
+    .volatile(),
+  syncMode: Schema.union(['off', 'client', 'server']).default('off')
+    .description('Sync role: off, connect to a local service, or serve this machine')
+    .volatile(),
+  syncUrl: Schema.string().default('http://127.0.0.1:47621/sync')
+    .description('Loopback HTTP endpoint used when syncMode is client')
+    .volatile(),
+  syncListenPort: Schema.number().min(1024).max(65535).step(1).default(47621)
+    .description('Loopback port bound when syncMode is server')
     .volatile(),
 });
 
 /** Declare a custom settings page so Settings does not auto-generate another one. */
-export function apply(ctx) {
+export function apply(ctx, config) {
   ctx.inject(['settings'], (child) => {
     child.effect(() => child.settings.configure({ auto: false }, ctx.fiber));
+  });
+
+  const readField = (field, fallback) => {
+    try {
+      const value = config?.[field];
+      const current = typeof value?.get === 'function' ? value.get() : value;
+      return current ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+
+  ctx.effect(() => {
+    const service = createHostSyncService({
+      readMode: () => readField('syncMode', 'off'),
+      readPort: () => readField('syncListenPort', 47621),
+    });
+    const off = ctx.on('loader/volatile-update', () => { void service.reconcile(); });
+    void service.reconcile();
+    return async () => {
+      off();
+      await service.dispose();
+    };
   });
 }

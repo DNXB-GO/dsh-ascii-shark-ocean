@@ -2,6 +2,12 @@ import { access, readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildClientSource, readBuildInputs } from './build.mjs';
+import {
+  SYNC_DEFAULT_PORT,
+  SYNC_DEFAULT_URL,
+  SYNC_HEALTH_PATH,
+  SYNC_SERVER_ID,
+} from '../src/sync-constants.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expectedName = 'dsh-ascii-shark-ocean';
@@ -45,9 +51,12 @@ for (const needle of [
   'new api.OceanEngine',
   'engine.destroy()',
   'configForm.mutate(ops, snapshot.revision)',
-  'startSyncSession(engine)',
+  'startSyncSession(engine, {',
   'SYNC_TIMEOUT_MS',
-  'http://127.0.0.1:47621/sync',
+  'syncUrlForPort',
+  'normalizeSyncUrl',
+  'syncHealthUrlForPort',
+  'SYNC_SERVER_ID',
   'SHARK_POOL',
 ]) {
   if (!client.includes(needle)) fail(`client.js is missing ${needle}`);
@@ -60,19 +69,34 @@ for (const legacy of ['__DSH_ASCII_SHARKS_INSTANCE__', '__DSH_ASCII_SHARKS_PLUGI
 if (!template.includes('data-shell-overlay') || !template.includes('[data-shell-bottom]')) {
   fail('stable DSH shell markers are not used by the style layer');
 }
+for (const literal of [
+  `const SYNC_DEFAULT_URL = '${SYNC_DEFAULT_URL}'`,
+  `const SYNC_DEFAULT_PORT = ${SYNC_DEFAULT_PORT}`,
+  `const SYNC_SERVER_ID = '${SYNC_SERVER_ID}'`,
+  `const SYNC_HEALTH_PATH = '${SYNC_HEALTH_PATH}'`,
+]) {
+  if (!template.includes(literal)) fail(`client sync constant drifted from Host: ${literal}`);
+}
 
 if (!manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')) {
   fail('client activation does not wait for ui-settings');
 }
 const host = await readFile(resolve(root, 'index.js'), 'utf8');
 if (!host.includes(`export const name = '${expectedName}'`)) fail('Host plugin name is stale');
-const fields = ['sharkCount', 'fishCount', 'cellWidth', 'fps', 'opacity', 'paperOpacity', 'syncEnabled'];
+const fields = [
+  'sharkCount', 'fishCount', 'cellWidth', 'fps', 'opacity', 'paperOpacity',
+  'syncEnabled', 'syncMode', 'syncUrl', 'syncListenPort',
+];
 for (const field of fields) {
   if (!host.includes(`${field}: Schema.`)) fail(`Config.${field} is missing`);
 }
 if ((host.match(/\.volatile\(\)/g) || []).length !== fields.length) {
   fail('every Config field must be volatile for the settings form');
 }
+for (const module of ['sync-coordinator.js', 'sync-server.js', 'sync-service.js', 'sync-constants.js']) {
+  await access(resolve(root, 'src', module));
+}
+if (!host.includes('createHostSyncService')) fail('Host does not mount the local sync service');
 
 for (const locale of ['en', 'zh']) {
   const content = JSON.parse(await readFile(resolve(root, `locale/${locale}.json`), 'utf8'));

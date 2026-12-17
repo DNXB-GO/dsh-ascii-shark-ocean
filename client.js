@@ -2527,7 +2527,10 @@ class OceanEngine {
     const LOCALE_NS = 'dsh-ascii-shark-ocean';
     const PLUGIN_CANVAS_ID = 'dsh-ascii-shark-ocean-plugin-canvas';
     const PLUGIN_STYLE_ID = 'dsh-ascii-shark-ocean-plugin-style';
-    const SYNC_URL = 'http://127.0.0.1:47621/sync';
+    const SYNC_DEFAULT_URL = 'http://127.0.0.1:47621/sync';
+    const SYNC_DEFAULT_PORT = 47621;
+    const SYNC_SERVER_ID = 'dsh-ascii-shark-ocean';
+    const SYNC_HEALTH_PATH = '/sync/health';
     const SYNC_INTERVAL_MS = 2000;
     const SYNC_TIMEOUT_MS = 1500;
     const SYNC_BACKOFF_MAX_MS = 30000;
@@ -2543,6 +2546,9 @@ class OceanEngine {
       'opacity',
       'paperOpacity',
       'syncEnabled',
+      'syncMode',
+      'syncUrl',
+      'syncListenPort',
     ];
 
     // Same order, kinds and sizes as siyuan-ascii-sharks/src/plugin.js.
@@ -2566,6 +2572,9 @@ class OceanEngine {
       opacity: 94,
       paperOpacity: 84,
       syncEnabled: false,
+      syncMode: 'off',
+      syncUrl: SYNC_DEFAULT_URL,
+      syncListenPort: SYNC_DEFAULT_PORT,
     });
 
     const LOCALE_TEXT = {
@@ -2584,8 +2593,22 @@ class OceanEngine {
         opacityHint: 'How strongly the background sharks show (30%–100%).',
         paperOpacity: 'Reading-area paper opacity',
         paperOpacityHint: 'Higher values make text clearer; lower values reveal more sharks behind it (40%–98%).',
-        syncEnabled: 'Shared ocean across windows (experimental)',
-        syncEnabledHint: 'Experimental local-only bridge: sends this window\'s position, size and a random session id to a theme daemon at 127.0.0.1:47621 to stitch the ocean with Antigravity / SiYuan. No remote server is contacted. If the daemon is offline the ocean keeps running locally with retry backoff.',
+        syncMode: 'Cross-window sync',
+        syncModeHint: 'Off makes no sync requests. Connect joins a local sync service. Serve listens on 127.0.0.1 and also joins its own service for this window. Nothing is sent to a remote server.',
+        syncModeOff: 'Off',
+        syncModeClient: 'Connect to a sync service',
+        syncModeServer: 'Serve locally and join it',
+        syncUrl: 'Local sync URL',
+        syncUrlHint: 'Loopback http URL ending in /sync, for example http://127.0.0.1:47621/sync. Only 127.x.x.x, localhost and [::1] are accepted.',
+        syncListenPort: 'Local service port',
+        syncListenPortHint: 'Port on 127.0.0.1 (1024–65535) used while serving. Other DSH windows can connect to http://127.0.0.1:<port>/sync.',
+        syncInvalidUrl: 'The sync URL must be a loopback http URL ending in /sync, for example http://127.0.0.1:47621/sync.',
+        syncInvalidPort: 'The service port must be a whole number from 1024 to 65535.',
+        syncServerOff: 'Sync service is off.',
+        syncServerStarting: 'Checking the local sync service on port {port}…',
+        syncServerRunning: 'Listening on 127.0.0.1:{port}. Other plugins can use {url}.',
+        syncServerConflict: 'Port {port} is already in use by another program, so this plugin is not serving. Stop that program, choose another port, or switch to Connect.',
+        syncServerNotSaved: 'Save these settings to apply the service on port {port}.',
         save: 'Save',
         discard: 'Discard',
         reset: 'Restore defaults',
@@ -2615,8 +2638,22 @@ class OceanEngine {
         opacityHint: '控制背景鲨鱼的深浅（30%–100%）',
         paperOpacity: '正文阅读区遮罩不透明度',
         paperOpacityHint: '越高文字越清晰，越低越透出背后鲨鱼（40%–98%）',
-        syncEnabled: '跨屏同步（实验性）',
-        syncEnabledHint: '仅访问本机的实验性桥接：向 127.0.0.1:47621 的主题守护进程发送窗口位置、尺寸及随机会话 id，以便与 Antigravity / SiYuan 拼接海域；不会连接远程服务器。守护进程离线时本地独立运行并逐步退避重试。',
+        syncMode: '跨屏同步',
+        syncModeHint: '关闭时不发起同步请求。「连接」接入一个本地同步服务；「提供服务」在本机 127.0.0.1 监听，并让当前窗口也加入自己的服务。不会连接远程服务器。',
+        syncModeOff: '关闭',
+        syncModeClient: '连接同步服务',
+        syncModeServer: '在本机提供服务并加入',
+        syncUrl: '本地同步 URL',
+        syncUrlHint: '必须是回环 http 地址并以 /sync 结尾，例如 http://127.0.0.1:47621/sync。只接受 127.x.x.x、localhost 和 [::1]。',
+        syncListenPort: '本地服务端口',
+        syncListenPortHint: '提供服务时在 127.0.0.1 监听的端口（1024–65535）。其他 DSH 窗口可填写 http://127.0.0.1:<端口>/sync。',
+        syncInvalidUrl: '同步 URL 必须是回环 http 地址并以 /sync 结尾，例如 http://127.0.0.1:47621/sync。',
+        syncInvalidPort: '服务端口必须是 1024 到 65535 之间的整数。',
+        syncServerOff: '同步服务已关闭。',
+        syncServerStarting: '正在检查端口 {port} 上的本地同步服务…',
+        syncServerRunning: '正在监听 127.0.0.1:{port}。其他插件可填写 {url}。',
+        syncServerConflict: '端口 {port} 已被其他程序占用，本插件没有在提供服务。请关闭占用端口的程序、换一个端口，或改用「连接同步服务」。',
+        syncServerNotSaved: '保存这些设置后才会在端口 {port} 上启用服务。',
         save: '保存',
         discard: '放弃',
         reset: '恢复默认设置',
@@ -2639,9 +2676,64 @@ class OceanEngine {
       return Math.max(lo, Math.min(hi, n));
     }
 
+    function syncUrlForPort(port) {
+      return `http://127.0.0.1:${port}/sync`;
+    }
+
+    function syncHealthUrlForPort(port) {
+      return `http://127.0.0.1:${port}${SYNC_HEALTH_PATH}`;
+    }
+
+    /**
+     * Accept only a plain Loopback http endpoint. This keeps the optional sync
+     * bridge from becoming a configurable outbound network request.
+     */
+    function normalizeSyncUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return null;
+      let url;
+      try {
+        url = new URL(value.trim());
+      } catch (_) {
+        return null;
+      }
+      if (url.protocol !== 'http:' || url.username || url.password || url.search || url.hash) return null;
+      const host = url.hostname.toLowerCase();
+      const loopbackIpv4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)
+        && host.split('.').every(part => Number(part) <= 255);
+      if (host !== 'localhost' && host !== '[::1]' && !loopbackIpv4) return null;
+      if (url.pathname !== '/sync' && url.pathname !== '/sync/') return null;
+      url.pathname = '/sync';
+      return url.href;
+    }
+
+    function normalizeSyncMode(src) {
+      if (src.syncMode === 'off' || src.syncMode === 'client' || src.syncMode === 'server') {
+        // 1.1.x stored only syncEnabled. A true legacy value means "client".
+        return src.syncMode === 'off' && src.syncEnabled === true ? 'client' : src.syncMode;
+      }
+      return src.syncEnabled === true ? 'client' : 'off';
+    }
+
+    function normalizeSyncPort(value) {
+      if (value === '' || value === null || value === undefined) return SYNC_DEFAULT_PORT;
+      const number = Number(value);
+      if (!Number.isFinite(number)) return SYNC_DEFAULT_PORT;
+      return Math.round(clampNumber(number, 1024, 65535, SYNC_DEFAULT_PORT));
+    }
+
+    function validateSyncSettings(config) {
+      if (config.syncMode === 'client' && !normalizeSyncUrl(config.syncUrl)) return 'invalidUrl';
+      if (config.syncMode === 'server') {
+        const port = Number(config.syncListenPort);
+        if (!Number.isInteger(port) || port < 1024 || port > 65535) return 'invalidPort';
+      }
+      return null;
+    }
+
     /** Same normalization rules as siyuan-ascii-sharks/src/plugin.js. */
     function normalizeConfig(raw) {
       const src = raw && typeof raw === 'object' ? raw : {};
+      const syncMode = normalizeSyncMode(src);
       return {
         sharkCount: Math.round(clampNumber(src.sharkCount, 1, 8, DEFAULT_CONFIG.sharkCount)),
         fishCount: Math.round(clampNumber(src.fishCount, 0, 200, DEFAULT_CONFIG.fishCount)),
@@ -2649,7 +2741,10 @@ class OceanEngine {
         fps: [15, 30, 60].includes(Number(src.fps)) ? Number(src.fps) : DEFAULT_CONFIG.fps,
         opacity: Math.round(clampNumber(src.opacity, 30, 100, DEFAULT_CONFIG.opacity)),
         paperOpacity: Math.round(clampNumber(src.paperOpacity, 40, 98, DEFAULT_CONFIG.paperOpacity)),
-        syncEnabled: typeof src.syncEnabled === 'boolean' ? src.syncEnabled : DEFAULT_CONFIG.syncEnabled,
+        syncEnabled: false,
+        syncMode,
+        syncUrl: normalizeSyncUrl(src.syncUrl) || DEFAULT_CONFIG.syncUrl,
+        syncListenPort: normalizeSyncPort(src.syncListenPort),
       };
     }
 
@@ -2736,13 +2831,17 @@ class OceanEngine {
     }
 
     /**
-     * Optional SiYuan-compatible shared ocean. The local theme daemon exposes
-     * an HTTP sync bridge on 127.0.0.1:47621; an unreachable daemon simply
-     * leaves the standalone engine running.
+     * Optional SiYuan-compatible shared ocean. It can connect to the original
+     * local theme daemon or to another DSH plugin that serves /sync. A
+     * configured bridge that cannot be reached leaves the standalone ocean
+     * running while backing off.
      */
-    function startSyncSession(engine) {
+    function startSyncSession(engine, { url, requireOwnServer = false }) {
       if (typeof fetch !== 'function') return null;
       const clientId = 'dsh:' + Math.random().toString(36).slice(2, 10);
+      const healthUrl = new URL(url);
+      healthUrl.pathname = SYNC_HEALTH_PATH;
+      healthUrl.search = '';
       let stopped = false;
       let timer = 0;
       let controller = null;
@@ -2775,7 +2874,18 @@ class OceanEngine {
         const abortTimer = setTimeout(() => requestController.abort(), SYNC_TIMEOUT_MS);
         let received = false;
         try {
-          const res = await fetch(SYNC_URL, {
+          if (requireOwnServer) {
+            const healthRes = await fetch(healthUrl.href, {
+              method: 'GET',
+              cache: 'no-store',
+              signal: requestController.signal,
+            });
+            const health = await healthRes.json().catch(() => null);
+            if (!healthRes.ok || health?.server !== SYNC_SERVER_ID) {
+              throw new Error('the configured port is not served by this plugin');
+            }
+          }
+          const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: requestController.signal,
@@ -2792,6 +2902,9 @@ class OceanEngine {
           const sync = await res.json();
           if (stopped || !sync || !Number.isFinite(sync.seed) || !Number.isFinite(sync.epoch)) {
             throw new Error('sync bridge returned an invalid payload');
+          }
+          if (requireOwnServer && sync.server !== SYNC_SERVER_ID) {
+            throw new Error('the configured port is not served by this plugin');
           }
           received = true;
           const sig = `${sync.stitchSig || ''}|${sync.epoch}`;
@@ -2835,12 +2948,65 @@ class OceanEngine {
         if (timer) clearTimeout(timer);
         if (controller) controller.abort();
         try {
-          fetch(`${SYNC_URL}?id=${encodeURIComponent(clientId)}`, {
+          fetch(`${url}?id=${encodeURIComponent(clientId)}`, {
             method: 'DELETE',
             keepalive: true,
           }).catch(() => {});
         } catch (_) {}
       };
+    }
+
+    /**
+     * The Host owns the port. The settings page probes the loopback health
+     * endpoint so it can distinguish "serving", "port belongs to something
+     * else", and "not ready yet", without exposing a privileged status API.
+     */
+    function useLocalSyncServiceStatus(mode, port) {
+      const [status, setStatus] = useState('off');
+      useEffect(() => {
+        if (mode !== 'server') {
+          setStatus('off');
+          return undefined;
+        }
+        let stopped = false;
+        let inFlight = false;
+        let controller = null;
+        setStatus('checking');
+
+        async function probe() {
+          if (stopped || inFlight) return;
+          inFlight = true;
+          controller = new AbortController();
+          const requestController = controller;
+          const abortTimer = setTimeout(() => requestController.abort(), SYNC_TIMEOUT_MS);
+          let next = 'starting';
+          try {
+            const res = await fetch(syncHealthUrlForPort(port), {
+              method: 'GET',
+              cache: 'no-store',
+              signal: requestController.signal,
+            });
+            const health = await res.json().catch(() => null);
+            next = res.ok && health?.server === SYNC_SERVER_ID ? 'running' : 'conflict';
+          } catch (_) {
+            next = 'starting';
+          } finally {
+            clearTimeout(abortTimer);
+            inFlight = false;
+            if (controller === requestController) controller = null;
+            if (!stopped) setStatus(previous => previous === next ? previous : next);
+          }
+        }
+
+        probe();
+        const timer = setInterval(probe, 3000);
+        return () => {
+          stopped = true;
+          clearInterval(timer);
+          if (controller) controller.abort();
+        };
+      }, [mode, port]);
+      return status;
     }
 
     /**
@@ -2865,7 +3031,7 @@ class OceanEngine {
         const engine = new api.OceanEngine(canvas, SHARK_POOL.slice(0, cfg.sharkCount), {
           theme: schemeRef.current,
           fish: cfg.fishCount,
-          pointer: !cfg.syncEnabled,
+          pointer: cfg.syncMode === 'off',
           clearCentre: false,
           contain: true,
           maxDpr: 1.5,
@@ -2874,14 +3040,22 @@ class OceanEngine {
           cellWidth: cfg.cellWidth,
         });
         engineRef.current = engine;
-        const stopSync = cfg.syncEnabled ? startSyncSession(engine) : null;
+        const syncUrl = cfg.syncMode === 'server'
+          ? syncUrlForPort(cfg.syncListenPort)
+          : cfg.syncUrl;
+        const stopSync = cfg.syncMode === 'off'
+          ? null
+          : startSyncSession(engine, { url: syncUrl, requireOwnServer: cfg.syncMode === 'server' });
 
         return () => {
           if (stopSync) stopSync();
           try { engine.destroy(); } catch (_) {}
           if (engineRef.current === engine) engineRef.current = null;
         };
-      }, [config.sharkCount, config.fishCount, config.cellWidth, config.syncEnabled]);
+      }, [
+        config.sharkCount, config.fishCount, config.cellWidth,
+        config.syncMode, config.syncUrl, config.syncListenPort,
+      ]);
 
       useEffect(() => {
         const engine = engineRef.current;
@@ -2959,6 +3133,12 @@ class OceanEngine {
         border: 1px solid var(--dsw-alias-border-l2); border-radius: 7px;
         background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit;
       }
+      .dsh-ascii-shark-ocean-input {
+        width: 100%; max-width: 480px; height: 32px; padding: 0 10px;
+        border: 1px solid var(--dsw-alias-border-l2); border-radius: 7px;
+        background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit;
+      }
+      .dsh-ascii-shark-ocean-input[type="number"] { max-width: 200px; }
       .dsh-ascii-shark-ocean-switch-row { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px; border-top: 1px solid var(--dsw-alias-border-l1); }
       .dsh-ascii-shark-ocean-switch { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--dsw-alias-brand-primary); flex: 0 0 auto; }
       .dsh-ascii-shark-ocean-switch-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -2972,11 +3152,13 @@ class OceanEngine {
       .dsh-ascii-shark-ocean-button[data-primary] { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
       .dsh-ascii-shark-ocean-button:disabled { cursor: default; opacity: 0.45; }
       .dsh-ascii-shark-ocean-button:focus-visible, .dsh-ascii-shark-ocean-range:focus-visible,
-      .dsh-ascii-shark-ocean-select:focus-visible, .dsh-ascii-shark-ocean-switch:focus-visible {
+      .dsh-ascii-shark-ocean-select:focus-visible, .dsh-ascii-shark-ocean-input:focus-visible,
+      .dsh-ascii-shark-ocean-switch:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px;
       }
       .dsh-ascii-shark-ocean-status { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; min-height: 18px; }
       .dsh-ascii-shark-ocean-status[data-error] { color: var(--dsw-alias-state-error-primary); }
+      .dsh-ascii-shark-ocean-status[data-state="running"] { color: var(--dsw-alias-state-success-primary, var(--dsw-alias-label-secondary)); }
     `;
 
     function RangeSetting(props) {
@@ -3016,6 +3198,7 @@ class OceanEngine {
         const [saving, setSaving] = useState(false);
         const [message, setMessage] = useState(null);
         const [resetOnSave, setResetOnSave] = useState(false);
+        const syncStatus = useLocalSyncServiceStatus(accepted.syncMode, accepted.syncListenPort);
 
         // Keep an untouched draft in step with host changes; never clobber edits.
         useEffect(() => {
@@ -3036,6 +3219,22 @@ class OceanEngine {
 
         const save = async () => {
           if (!canEdit || saving || !dirty) return;
+          const validationError = validateSyncSettings(draft);
+          if (validationError) {
+            setMessage(validationError);
+            return;
+          }
+          const prepared = {
+            ...draft,
+            syncEnabled: false,
+            syncUrl: normalizeSyncUrl(draft.syncUrl) || DEFAULT_CONFIG.syncUrl,
+            syncListenPort: normalizeSyncPort(draft.syncListenPort),
+          };
+          setDraft(prepared);
+          if (JSON.stringify(prepared) === acceptedKey) {
+            setMessage(null);
+            return;
+          }
           setSaving(true);
           setMessage(null);
           try {
@@ -3044,7 +3243,7 @@ class OceanEngine {
               : CONFIG_FIELDS.map(field => ({
                 op: 'set',
                 path: [field],
-                value: draft[field],
+                value: prepared[field],
               }));
             const acceptedWrite = await configForm.mutate(ops, snapshot.revision);
             setMessage(acceptedWrite ? 'saved' : 'saveFailed');
@@ -3115,27 +3314,99 @@ class OceanEngine {
           }),
         ];
 
-        const switchId = SETTINGS_ID_PREFIX + 'syncEnabled';
-        rows.push(h('div', { className: 'dsh-ascii-shark-ocean-switch-row', key: 'syncEnabled' },
-          h('input', {
-            id: switchId,
-            className: 'dsh-ascii-shark-ocean-switch',
-            type: 'checkbox',
-            role: 'switch',
-            checked: draft.syncEnabled,
-            'aria-checked': draft.syncEnabled,
-            'aria-describedby': switchId + '-hint',
-            disabled,
-            onChange: event => setField('syncEnabled', event.target.checked),
-          }),
-          h('div', { className: 'dsh-ascii-shark-ocean-switch-copy' },
-            h('label', { className: 'dsh-ascii-shark-ocean-setting-label', htmlFor: switchId }, t('syncEnabled')),
-            h('p', { id: switchId + '-hint', className: 'dsh-ascii-shark-ocean-setting-hint' }, t('syncEnabledHint')),
+        const syncModeId = SETTINGS_ID_PREFIX + 'syncMode';
+        rows.push(h('div', { className: 'dsh-ascii-shark-ocean-setting', key: 'syncMode' },
+          h('div', { className: 'dsh-ascii-shark-ocean-setting-head' },
+            h('label', { className: 'dsh-ascii-shark-ocean-setting-label', htmlFor: syncModeId }, t('syncMode')),
           ),
+          h('select', {
+            id: syncModeId,
+            className: 'dsh-ascii-shark-ocean-select',
+            value: draft.syncMode,
+            disabled,
+            'aria-describedby': syncModeId + '-hint',
+            onChange: event => setField('syncMode', event.target.value),
+          }, [
+            ['off', t('syncModeOff')],
+            ['client', t('syncModeClient')],
+            ['server', t('syncModeServer')],
+          ].map(([value, label]) => h('option', { key: value, value }, label))),
+          h('p', { id: syncModeId + '-hint', className: 'dsh-ascii-shark-ocean-setting-hint' }, t('syncModeHint')),
         ));
+
+        if (draft.syncMode === 'client') {
+          const syncUrlId = SETTINGS_ID_PREFIX + 'syncUrl';
+          rows.push(h('div', { className: 'dsh-ascii-shark-ocean-setting', key: 'syncUrl' },
+            h('div', { className: 'dsh-ascii-shark-ocean-setting-head' },
+              h('label', { className: 'dsh-ascii-shark-ocean-setting-label', htmlFor: syncUrlId }, t('syncUrl')),
+            ),
+            h('input', {
+              id: syncUrlId,
+              className: 'dsh-ascii-shark-ocean-input',
+              type: 'url',
+              inputMode: 'url',
+              spellCheck: false,
+              autoCapitalize: 'off',
+              autoCorrect: 'off',
+              value: draft.syncUrl,
+              disabled,
+              'aria-describedby': syncUrlId + '-hint',
+              onChange: event => setField('syncUrl', event.target.value),
+            }),
+            h('p', { id: syncUrlId + '-hint', className: 'dsh-ascii-shark-ocean-setting-hint' }, t('syncUrlHint')),
+          ));
+        }
+
+        if (draft.syncMode === 'server') {
+          const portId = SETTINGS_ID_PREFIX + 'syncListenPort';
+          const draftPort = Number(draft.syncListenPort);
+          let statusText = '';
+          let statusState = 'starting';
+          if (accepted.syncMode !== 'server' || accepted.syncListenPort !== draftPort) {
+            statusText = t('syncServerNotSaved').replace('{port}', String(draftPort));
+          } else if (syncStatus === 'running') {
+            statusState = 'running';
+            statusText = t('syncServerRunning')
+              .replace('{port}', String(accepted.syncListenPort))
+              .replace('{url}', syncUrlForPort(accepted.syncListenPort));
+          } else if (syncStatus === 'conflict') {
+            statusState = 'conflict';
+            statusText = t('syncServerConflict').replace('{port}', String(accepted.syncListenPort));
+          } else {
+            statusText = t('syncServerStarting').replace('{port}', String(accepted.syncListenPort));
+          }
+          rows.push(h('div', { className: 'dsh-ascii-shark-ocean-setting', key: 'syncListenPort' },
+            h('div', { className: 'dsh-ascii-shark-ocean-setting-head' },
+              h('label', { className: 'dsh-ascii-shark-ocean-setting-label', htmlFor: portId }, t('syncListenPort')),
+            ),
+            h('input', {
+              id: portId,
+              className: 'dsh-ascii-shark-ocean-input',
+              type: 'number',
+              inputMode: 'numeric',
+              min: 1024,
+              max: 65535,
+              step: 1,
+              value: draft.syncListenPort,
+              disabled,
+              'aria-describedby': portId + '-hint ' + portId + '-status',
+              onChange: event => setField('syncListenPort', event.target.value === '' ? '' : Number(event.target.value)),
+            }),
+            h('p', { id: portId + '-hint', className: 'dsh-ascii-shark-ocean-setting-hint' }, t('syncListenPortHint')),
+            h('p', {
+              id: portId + '-status',
+              className: 'dsh-ascii-shark-ocean-status',
+              'data-state': statusState,
+              'data-error': statusState === 'conflict' ? '' : undefined,
+              role: 'status',
+            }, statusText),
+          ));
+        }
 
         const dirtyOrSaved = message === 'saved' ? t('saved')
           : message === 'saveFailed' ? t('saveFailed')
+          : message === 'invalidUrl' ? t('syncInvalidUrl')
+          : message === 'invalidPort' ? t('syncInvalidPort')
           : message === 'resetStaged' ? t('resetStaged')
           : dirty ? t('dirty') : t('clean');
 
@@ -3166,7 +3437,8 @@ class OceanEngine {
           ),
           h('p', {
             className: 'dsh-ascii-shark-ocean-status',
-            'data-error': message === 'saveFailed' ? '' : undefined,
+            'data-error': message === 'saveFailed' || message === 'invalidUrl' || message === 'invalidPort'
+              ? '' : undefined,
             role: 'status',
           }, dirtyOrSaved),
         );
