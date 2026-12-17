@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DNXB-GO DSH plugins",
+    "zh": "DNXB-GO DSH 插件"
+  },
+  "description": {
+    "en": "Plugins for DeepSeek Harness published by DNXB-GO.",
+    "zh": "DNXB-GO 发布的 DeepSeek Harness 插件。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-ascii-shark-ocean",
+      "title": {
+        "en": "ASCII shark ocean",
+        "zh": "ASCII 鲨鱼动态背景"
+      },
+      "description": {
+        "en": "Paints a live ASCII shark and fish backdrop behind DeepSeek Harness and follows the light or dark theme. Open Settings → ASCII shark ocean or the plugin's Configure page to tune shark count, companion fish, pixel density, frame rate, backdrop and paper opacity, and cross-window sync.",
+        "zh": "在 DeepSeek Harness 窗口背后实时绘制游动的 ASCII 鲨鱼和鱼群，自动跟随浅色或深色主题。可在「设置 → ASCII 鲨鱼动态背景」或插件配置入口调整鲨鱼数量、小鱼数量、像素块密度、帧率、背景与纸面不透明度以及跨屏同步。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8cGF0aCBmaWxsPSIjMTc2YjdkIiBkPSJNMy41IDIwLjJjMy0yLjggNy45LTUuNCAxMy41LTYgMS4yLTMgMy4xLTUuOCA2LTcuNy0xLjMgMi44LTEuNyA1LjYtMS4yIDguMyAzLjIuMyA2IDEuMiA4LjQgM2wzLjEtNy40Yy0uOCA0LjMtLjggOC40LS4xIDEzLjRsLTQuNy0zLjNjLTMgMS42LTYuMiAyLjQtOS44IDIuNy03LjIuNy0xMi4zLS42LTE1LjItM1oiLz4KICA8Y2lyY2xlIGN4PSI5LjQiIGN5PSIxOC42IiByPSIxLjA1IiBmaWxsPSIjZmFmYWZhIi8+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmFmYWZhIiBzdHJva2Utd2lkdGg9IjEuMTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEzLjIgMTguMWMuNSAxIC41IDIgMCAyLjlNMTYgMTcuOWMuNSAxIC41IDIgMCAyLjkiLz4KICA8cmVjdCB4PSIyMC41IiB5PSIyNC42IiB3aWR0aD0iMS43IiBoZWlnaHQ9IjEuNyIgcng9Ii4zNSIgZmlsbD0iIzE3NmI3ZCIvPgogIDxyZWN0IHg9IjIzLjYiIHk9IjI0LjQiIHdpZHRoPSIxLjciIGhlaWdodD0iMS43IiByeD0iLjM1IiBmaWxsPSIjMTc2YjdkIi8+CiAgPHJlY3QgeD0iMjYuNyIgeT0iMjMuNSIgd2lkdGg9IjEuNyIgaGVpZ2h0PSIxLjciIHJ4PSIuMzUiIGZpbGw9IiMxNzZiN2QiLz4KPC9zdmc+Cg==",
+      "author": "DNXB-GO",
+      "homepage": "https://github.com/DNXB-GO/dsh-ascii-shark-ocean#readme",
+      "repository": {
+        "url": "https://github.com/DNXB-GO/dsh-ascii-shark-ocean"
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797475200,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/DNXB-GO/dsh-ascii-shark-ocean",
+            "commit": "0000000000000000000000000000000000000000"
+          },
+          "engines": {
+            "dsh": "0.3.0-rc.3"
+          }
+        }
+      ]
+    }
+  ]
+}
