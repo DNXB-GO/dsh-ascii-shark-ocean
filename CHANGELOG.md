@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — donation image
+
+- Added the optional WeChat donation image from the SiYuan ASCII Sharks
+  project to both READMEs. The DSH plugin details page renders Markdown, so
+  the donation image uses standard Markdown image syntax rather than raw HTML.
+- The npm package now includes the donation image with the existing `docs`
+  directory.
+
 ## 1.1.0 — first public release
 
 - Publish as the independent `dsh-ascii-shark-ocean` plugin for DeepSeek Harness

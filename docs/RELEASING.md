@@ -23,8 +23,8 @@ this project.
 4. Inspect the packed file list with `npm pack --dry-run`. The package must not
    contain `.DS_Store`, caches, credentials or temporary files.
 5. Commit the final source and generated `client.js`, then create the annotated
-   tag `v1.1.0` (or the new version) and a GitHub Release after the checks on
-   the tagged commit pass.
+   tag `v<version>` and a GitHub Release after the checks on the tagged commit
+   pass.
 
 ## Index entry
 

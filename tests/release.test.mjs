@@ -112,3 +112,15 @@ test('plugin index names this package version against an immutable Git commit', 
   assert.equal(version.engines.dsh, manifest.engines.dsh);
   assert.match(plugin.icon, /^data:image\/svg\+xml;base64,/);
 });
+
+test('donation image is copied into the package and shown in both READMEs', async () => {
+  const image = await readFile(resolve(root, 'docs/donate-wechat.jpg'));
+  assert.equal(image.length, 24387);
+  assert.equal(image[0], 0xff);
+  assert.equal(image[1], 0xd8);
+  for (const file of ['README.md', 'README.en.md']) {
+    const text = await readFile(resolve(root, file), 'utf8');
+    assert.match(text, /!\[[^\]]+\]\(docs\/donate-wechat\.jpg\)/);
+  }
+  assert.ok(manifest.files.includes('docs'));
+});

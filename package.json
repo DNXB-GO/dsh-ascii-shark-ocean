@@ -1,6 +1,6 @@
 {
   "name": "dsh-ascii-shark-ocean",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Live ASCII shark ocean backdrop for DeepSeek Harness, with settings for sharks, companion fish, density, frame rate, opacity and optional shared-ocean sync.",
   "type": "module",
   "license": "MIT",

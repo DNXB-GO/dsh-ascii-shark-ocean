@@ -27,6 +27,18 @@
       },
       "versions": [
         {
+          "version": "1.1.1",
+          "publishTimestamp": 1797475333,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/DNXB-GO/dsh-ascii-shark-ocean",
+            "commit": "259b1a429b4cd0a72093b7e92a6eadf895b97335"
+          },
+          "engines": {
+            "dsh": "0.3.0-rc.3"
+          }
+        },
+        {
           "version": "1.1.0",
           "publishTimestamp": 1797475045,
           "source": {

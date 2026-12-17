@@ -66,6 +66,12 @@
 - DSH 的窗口隐藏、`prefers-reduced-motion`、尺寸变化和停用由引擎的观测器 / effect 清理处理。减少动态效果时保留静帧，不播放动画。
 - 插件的设置页和样式只作用于本插件节点，以及为透明效果选择的宿主壳层节点；不会注入远程脚本。
 
+## 赞赏支持
+
+如果这群小鲨鱼陪你使用 DeepSeek Harness 时带来了一点好心情，欢迎投喂一条小鱼干 🐟
+
+![微信赞赏码](docs/donate-wechat.jpg)
+
 ## 开发
 
 要求 Node.js 22+；项目无运行时安装依赖，也没有 install/postinstall 脚本。
@@ -80,4 +86,4 @@ npm test        # Node 测试
 
 ## 许可证与来源
 
-项目以 MIT 许可证发布，详见 [LICENSE](LICENSE)。ASCII 引擎来自 `stackedlol/ascii-sharks`（MIT，Copyright © 2026 drewdi），完整许可见 [LICENSE.ascii-sharks](LICENSE.ascii-sharks)，修改与相关项目说明见 [NOTICE.md](NOTICE.md)。
+项目以 MIT 许可证发布，详见 [LICENSE](LICENSE)。ASCII 引擎来自 `stackedlol/ascii-sharks`（MIT，Copyright © 2026 drewdi），完整许可见 [LICENSE.ascii-sharks](LICENSE.ascii-sharks)，修改与相关项目说明见 [NOTICE.md](NOTICE.md)。赞赏完全自愿，不影响任何功能。

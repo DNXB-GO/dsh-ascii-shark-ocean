@@ -13,7 +13,7 @@ const fail = (message) => { throw new Error(message); };
 const required = [
   'index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md',
   'README.en.md', 'CHANGELOG.md', 'LICENSE', 'LICENSE.ascii-sharks', 'NOTICE.md',
-  'locale/en.json', 'locale/zh.json', 'index.json',
+  'locale/en.json', 'locale/zh.json', 'index.json', 'docs/donate-wechat.jpg',
 ];
 for (const file of required) await access(resolve(root, file));
 
@@ -84,6 +84,13 @@ for (const locale of ['en', 'zh']) {
 const icon = await readFile(resolve(root, 'icon.svg'));
 if (!icon.toString('utf8').startsWith('<svg') || (await stat(resolve(root, 'icon.svg'))).size > 256 * 1024) {
   fail('icon.svg is not a valid-sized SVG resource');
+}
+
+for (const readme of ['README.md', 'README.en.md']) {
+  const text = await readFile(resolve(root, readme), 'utf8');
+  if (!text.includes('docs/donate-wechat.jpg') || !text.includes('![')) {
+    fail(`${readme} does not show the donation image as Markdown`);
+  }
 }
 
 console.log(`${expectedName} package checks passed (version ${manifest.version}, DSH ${testedDsh})`);

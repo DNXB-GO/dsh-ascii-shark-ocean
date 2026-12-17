@@ -66,6 +66,12 @@ Leave sync off unless you use that daemon.
 - Window visibility, `prefers-reduced-motion`, resizes and teardown are handled by the engine observers, effect cleanup and this plugin's teardown path. Reduced motion keeps a still frame instead of animating.
 - The plugin's settings styles stay within its own nodes; background overrides target only selected host shell nodes needed for transparency. It injects no remote scripts.
 
+## Support the project
+
+If these little sharks bring you a bit of joy while using DeepSeek Harness, you are welcome to feed them a little dried fish 🐟
+
+![WeChat donation QR code](docs/donate-wechat.jpg)
+
 ## Development
 
 Node.js 22 or newer is required. The project has no runtime-install dependencies and no install/postinstall scripts.
@@ -80,4 +86,4 @@ The committed `client.js` is generated from `src/` and must stay in sync with it
 
 ## License and provenance
 
-This project is MIT-licensed; see [LICENSE](LICENSE). The ASCII engine comes from `stackedlol/ascii-sharks` (MIT, Copyright © 2026 drewdi); its full license is in [LICENSE.ascii-sharks](LICENSE.ascii-sharks), with modification and related-project notes in [NOTICE.md](NOTICE.md).
+This project is MIT-licensed; see [LICENSE](LICENSE). The ASCII engine comes from `stackedlol/ascii-sharks` (MIT, Copyright © 2026 drewdi); its full license is in [LICENSE.ascii-sharks](LICENSE.ascii-sharks), with modification and related-project notes in [NOTICE.md](NOTICE.md). Donations are completely optional and do not affect any functionality.
