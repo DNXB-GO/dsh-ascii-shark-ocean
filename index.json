@@ -32,7 +32,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/DNXB-GO/dsh-ascii-shark-ocean",
-            "commit": "925d2a2cde24b6297ff719cb57e36885dd471815"
+            "commit": "a44f90fb7bf4f9797b5edba9bef0ecae837b1cbf"
           },
           "engines": {
             "dsh": "0.3.0-rc.3"
