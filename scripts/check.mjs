@@ -11,7 +11,9 @@ import {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expectedName = 'dsh-ascii-shark-ocean';
-const testedDsh = '0.3.0-rc.3';
+// ^0.3.0-rc.3 accepts the verified rc.3/rc.4 releases and later 0.3.x
+// versions; 0.4.0 remains outside the tested compatibility line.
+const supportedDsh = '^0.3.0-rc.3';
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 
 const fail = (message) => { throw new Error(message); };
@@ -26,7 +28,7 @@ for (const file of required) await access(resolve(root, file));
 if (manifest.name !== expectedName) fail(`unexpected package name: ${manifest.name}`);
 if (manifest.private === true) fail('package.json must not be private before publishing');
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version)) fail('invalid package version');
-if (manifest.engines?.dsh !== testedDsh) fail(`unexpected engines.dsh: ${manifest.engines?.dsh}`);
+if (manifest.engines?.dsh !== supportedDsh) fail(`unexpected engines.dsh: ${manifest.engines?.dsh}`);
 if (!manifest.repository?.url?.includes('github.com/DNXB-GO/dsh-ascii-shark-ocean')) {
   fail('repository metadata does not name the DNXB-GO project');
 }
@@ -125,4 +127,4 @@ for (const readme of ['README.md', 'README.en.md']) {
   }
 }
 
-console.log(`${expectedName} package checks passed (version ${manifest.version}, DSH ${testedDsh})`);
+console.log(`${expectedName} package checks passed (version ${manifest.version}, DSH ${supportedDsh})`);

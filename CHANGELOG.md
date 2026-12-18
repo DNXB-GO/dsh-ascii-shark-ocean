@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1 — DSH 0.3.0-rc.4 compatibility
+
+- Widened `engines.dsh` from the exact `0.3.0-rc.3` pin to
+  `^0.3.0-rc.3`, admitting the verified `0.3.0-rc.4` and later 0.3.x versions
+  while still excluding 0.4.0 and newer.
+- Verified installation, rendering, settings and sync on DSH 0.3.0-rc.4; no
+  runtime API change was needed for this release.
+- Updated compatibility documentation and release checks so a new DSH patch
+  does not require rewriting an already-published manifest.
+
 ## 1.3.0 — one-switch sync card
 
 - Replaced the visible role/URL/port form with a compact sync card: one switch,

@@ -9,7 +9,7 @@ A live ASCII shark and companion-fish ocean behind DeepSeek Harness. It follows 
 ## Requirements and compatibility
 
 - This is a DeepSeek Harness bundle rendered by the DSH Web client; DSH Desktop uses the same client.
-- The current `engines.dsh` allows only **DeepSeek Harness `0.3.0-rc.3`**. Other versions are refused by DSH until installation and visual regression checks have been done on them.
+- `engines.dsh` is **`^0.3.0-rc.3`**, covering the same `0.3.x` line and admitting later 0.3.x updates. It has been verified on DeepSeek Harness `0.3.0-rc.3` and `0.3.0-rc.4`; `0.4.0` and newer are outside the declared range and require a fresh compatibility pass.
 - There is no telemetry and no remote resource. Sync is off by default and only uses loopback addresses; nothing is sent to a remote server.
 
 ## Install
@@ -71,7 +71,7 @@ Leave sync off unless you need it.
 
 ## Known limitations
 
-- To reveal the canvas, the plugin temporarily overrides some host backgrounds while enabled; React unmount restores them when the plugin is disabled. This is a DSH `0.3.0-rc.3` adaptation. Host upgrades can change internal DOM and CSS Modules names, which is why the supported version range is deliberately narrow.
+- To reveal the canvas, the plugin temporarily overrides some host backgrounds while enabled; React unmount restores them when the plugin is disabled. It has been verified on DSH `0.3.0-rc.3` and `0.3.0-rc.4`. Later 0.3.x releases are admitted by the range, but host upgrades can still change internal DOM and CSS Modules names; please report any breakage.
 - Moving characters behind a translucent reading area can reduce contrast. Raise `paperOpacity` or disable the plugin if that hurts your theme or font settings. Check readability with the theme and font sizes you use.
 - Window visibility, `prefers-reduced-motion`, resizes and teardown are handled by the engine observers, effect cleanup and this plugin's teardown path. Reduced motion keeps a still frame instead of animating.
 - The sync server is an experimental feature for a trusted local machine, with no cross-machine transport, identity check or high-availability guarantee. Its protocol and default port can change with the local theme daemon.

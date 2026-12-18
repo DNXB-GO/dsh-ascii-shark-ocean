@@ -9,8 +9,10 @@ this project.
 
 1. Make sure the target DSH version in `package.json` → `engines.dsh` has been
    installed and checked in a clean profile, including settings save,
-   reload persistence and disable cleanup. Do not widen the range without
-   repeating the check on each newly claimed DSH version.
+   reload persistence and disable cleanup. The range is `^0.3.0-rc.3`: rc.3
+   and rc.4 are verified and later 0.3.x releases remain admitted, so recheck
+   the UI on a new DSH minor rather than pinning an exact patch. Do not claim a
+   newly verified version in the README before repeating that check.
 2. Update `version` and this release's entry in `CHANGELOG.md` (and both
    README files if behaviour changed).
 3. Run:
@@ -32,7 +34,9 @@ The root `index.json` follows DSH plugin-index format 1. Its Git source must
 name a full 40-character commit SHA that is already on GitHub, and its
 `version` and `engines.dsh` must equal the manifest at that commit. Use the
 actual release time for `publishTimestamp`. Keep the icon inline as a small
-SVG data URL so the index has no extra hosting requirement.
+PNG data URL so the index has no extra hosting requirement. When the
+compatibility range changes, publish a new version: a published manifest and
+its existing index entry must not be rewritten in place.
 
 After changing the entry, validate it with DSH's installed
 `@deepseek-ai/dsh-plugin-market-index` parser, then in a clean DSH profile add
