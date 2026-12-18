@@ -2,9 +2,13 @@
 
 [中文](README.md) | English
 
-A live ASCII shark and companion-fish ocean behind DeepSeek Harness. It follows the light and dark theme and lets you tune the number of sharks and fish, cell density, frame rate, backdrop opacity and conversation-paper opacity. It also offers opt-in local-only cross-window sync: a DSH plugin instance can serve the shared ocean, or you can point it at an existing local sync URL.
+A live ASCII shark and companion-fish ocean behind DeepSeek Harness. It follows the light and dark theme and lets you tune the number of sharks and fish, cell density, frame rate, backdrop opacity and conversation-paper opacity. It can also share one local ocean with its sibling SiYuan Note plugin.
 
-![icon](icon.png)
+## Live preview
+
+![Animated preview of four ASCII shark species cruising continuously across three displays](docs/preview-multiscreen.webp)
+
+An animated 1024×512 WebP recorded from the real engine (88 frames): four shark species travel at different speeds and along different paths across three displays, showing the continuous ocean created by cross-window stitching.
 
 ## Requirements and compatibility
 
@@ -49,7 +53,7 @@ The Host stores these fields in the current DSH profile. Settings render as read
 
 ## Cross-window sync
 
-Turn on **Cross-window sync** and DSH windows on the same computer automatically share one ocean. If no service is running, the local DSH Host starts the compatible service on `127.0.0.1:47621`, and this window joins it. If another DSH service or the original theme daemon already owns that default port, the plugin simply joins it instead of reporting a port conflict. If two Hosts enable it at once, only one can bind and the other becomes a client; when the serving instance exits, a waiting Host can bind and take over.
+Turn on **Cross-window sync** and DSH windows on the same computer share one ocean; SiYuan Note ASCII Sharks windows connected to the same service are stitched in by screen position too. If no service is running, the local DSH Host starts the compatible service on `127.0.0.1:47621`, and this window joins it. If another DSH or SiYuan service or the original theme daemon already owns that default port, the plugin simply joins it instead of reporting a port conflict. If two Hosts enable it at once, only one can bind and the other becomes a client; when the serving instance exits, a waiting Host can bind and take over.
 
 Below the switch you see only the real result: `Connecting…`, `Connected`, or `Not connected`. A window count appears when the service reports one; connections to the original theme daemon show just “Connected”. The purpose is explained in one short line; ports and URLs stay in **Advanced**:
 
@@ -63,11 +67,19 @@ The protocol stays compatible with the original local theme daemon: `POST /sync`
 
 - The server binds only `127.0.0.1`, keeps at most 8 active windows, removes windows idle for 10 seconds, and limits bodies to 4096 bytes and geometry to bounded ranges. Client polls time out after 1.5 seconds, never overlap, and back off to at most 30 seconds.
 - For compatibility the endpoint uses permissive CORS, so another local web page could theoretically post geometry to the loopback port. Never expose it to a network.
-- Automatic mode always uses the default port and address. For another port or local address, choose **Serve from this machine** or **Connect to existing service** in Advanced. SiYuan currently hardcodes `47621`, so it can join a DSH service on that default port; a custom port needs a matching SiYuan change. Antigravity is still injected by the original theme daemon over CDP; this HTTP service does not take over that path.
+- Automatic mode always uses the default port and address. For another port or local address, choose **Serve from this machine** or **Connect to existing service** in Advanced. SiYuan `1.1.x` supports these same sharing modes and configurable addresses; older SiYuan releases may only recognize the fixed address `47621`. Antigravity is still injected by the original theme daemon over CDP; this HTTP service does not take over that path.
 - Older DSH clients only recognize `47621`; use a current version to connect to custom ports.
 - Disabling the plugin or switch, changing mode, or changing the port stops polling and releases the listener this plugin started. Browser and DSH Host must be on the same machine (true for Desktop). With a remote DSH Web Host, `127.0.0.1` is the Host's loopback, not cross-machine sync. This is for a trusted local machine: no remote transport and no authentication.
 
 Leave sync off unless you need it.
+
+### Sharing with SiYuan Note
+
+[siyuan-ascii-sharks](https://github.com/DNXB-GO/siyuan-ascii-sharks) `1.1.x` and the DSH plugin come from the same shark engine and use the same **Share this ocean** switch and loopback sync protocol: `POST /sync`, `DELETE /sync?id=…`, and `GET /sync/health`. The DSH client sends `appName: dsh`; the SiYuan client sends `appName: siyuan`. The coordinator sorts windows by screen coordinate `sx` and returns one continuous shared world.
+
+- **Simplest setup**: on the same desktop computer, turn on **Share this ocean** in both DSH and SiYuan and leave both in the default **Automatic** sharing mode on the same default port. The first running instance serves the ocean; the other joins automatically, and windows from both apps become one ocean. Either plugin also works on its own.
+- **Custom port**: for example, choose **Serve from this machine** in DSH with port `47700`, then choose **Connect to existing service** in SiYuan and enter `http://127.0.0.1:47700/sync` (or do the reverse); alternatively, point both at the same local sync address. Automatic mode uses only the default address and does not discover custom ports.
+- **Scope**: this links desktop windows on one computer. SiYuan Desktop can join or serve the local bridge; SiYuan opened through a browser can only join, not listen. The two plugins install and release independently, both under MIT.
 
 ## Known limitations
 
@@ -98,3 +110,7 @@ The committed `client.js` is generated from `src/` and must stay in sync with it
 ## License and provenance
 
 This project is MIT-licensed; see [LICENSE](LICENSE). The ASCII engine comes from `stackedlol/ascii-sharks` (MIT, Copyright © 2026 drewdi); its full license is in [LICENSE.ascii-sharks](LICENSE.ascii-sharks), with modification and related-project notes in [NOTICE.md](NOTICE.md). Donations are completely optional and do not affect any functionality.
+
+## Related projects
+
+- [DNXB-GO/siyuan-ascii-sharks](https://github.com/DNXB-GO/siyuan-ascii-sharks): the sibling ASCII shark plugin for SiYuan Note. The projects share engine provenance, a closely aligned settings experience and the loopback sync protocol, so they can work together on the same computer. They are separate projects and each can be used alone.

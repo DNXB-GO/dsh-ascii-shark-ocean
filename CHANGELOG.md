@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.2 — real-engine preview and SiYuan interop docs
+
+- Added the unchanged `preview-multiscreen.webp` from the sibling SiYuan
+  project: a 1024×512 animated WebP (88 frames) recorded from the real engine
+  showing four shark species across three displays. Both READMEs now lead with
+  this preview in place of the bare app icon.
+- Documented the current two-way SiYuan ↔ DSH sharing flow. Both `1.1.x` and
+  DSH use the same v1 loopback protocol, one-switch sharing, automatic role,
+  configurable loopback URL/port and real connection status; either desktop
+  app can provide or join the ocean.
+- Replaced the outdated "SiYuan hardcodes 47621" limitation, linked the related
+  SiYuan project from both READMEs and clarified independent distribution and
+  licensing. No runtime code changed.
+
 ## 1.3.1 — DSH 0.3.0-rc.4 compatibility
 
 - Widened `engines.dsh` from the exact `0.3.0-rc.3` pin to

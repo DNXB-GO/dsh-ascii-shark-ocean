@@ -22,4 +22,8 @@ does not endorse or maintain this plugin.
 The optional settings, configuration normalization and shared-ocean protocol
 are aligned with
 [DNXB-GO/siyuan-ascii-sharks](https://github.com/DNXB-GO/siyuan-ascii-sharks).
-That project is independently distributed under its own MIT license.
+DSH and SiYuan desktop windows can join the same loopback sync service and be
+laid out as one continuous ocean; neither plugin bundles the other. That
+project is independently distributed under its own MIT license. The
+`docs/preview-multiscreen.webp` preview is copied unchanged from that
+DNXB-GO project and is covered by the same MIT license.

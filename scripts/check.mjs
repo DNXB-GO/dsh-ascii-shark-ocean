@@ -21,7 +21,8 @@ const fail = (message) => { throw new Error(message); };
 const required = [
   'index.js', 'client.js', 'cordis.patch.yml', 'icon.png', 'README.md',
   'README.en.md', 'CHANGELOG.md', 'LICENSE', 'LICENSE.ascii-sharks', 'NOTICE.md',
-  'locale/en.json', 'locale/zh.json', 'index.json', 'docs/donate-wechat.jpg',
+  'locale/en.json', 'locale/zh.json', 'index.json',
+  'docs/donate-wechat.jpg', 'docs/preview-multiscreen.webp',
 ];
 for (const file of required) await access(resolve(root, file));
 
@@ -124,6 +125,13 @@ for (const readme of ['README.md', 'README.en.md']) {
   const text = await readFile(resolve(root, readme), 'utf8');
   if (!text.includes('docs/donate-wechat.jpg') || !text.includes('![')) {
     fail(`${readme} does not show the donation image as Markdown`);
+  }
+  if (!text.includes('docs/preview-multiscreen.webp')
+    || !text.includes('https://github.com/DNXB-GO/siyuan-ascii-sharks')) {
+    fail(`${readme} is missing the engine preview or SiYuan project link`);
+  }
+  if (/hardcodes `47621`|写死为 `47621`/.test(text)) {
+    fail(`${readme} still claims SiYuan has a hardcoded sync address`);
   }
 }
 

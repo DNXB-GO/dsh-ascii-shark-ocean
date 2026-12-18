@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
@@ -207,8 +208,23 @@ test('plugin logo is the same PNG used by the SiYuan ASCII Sharks plugin', async
   assert.deepEqual([...icon.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.equal(icon.readUInt32BE(16), 160);
   assert.equal(icon.readUInt32BE(20), 160);
+});
+
+test('READMEs lead with the shared animated engine preview and describe SiYuan interop', async () => {
+  const preview = await readFile(resolve(root, 'docs/preview-multiscreen.webp'));
+  assert.equal(preview.length, 515336);
+  assert.equal(createHash('sha256').update(preview).digest('hex'),
+    '96226d2b870df7aef37bfeaf2e346ade2f669adf4c8aab8f624e3a6c6a276ea2');
+  assert.equal(preview.subarray(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(preview.subarray(8, 12).toString('ascii'), 'WEBP');
   for (const file of ['README.md', 'README.en.md']) {
     const text = await readFile(resolve(root, file), 'utf8');
-    assert.match(text, /!\[icon\]\(icon\.png\)/);
+    assert.match(text, /!\[[^\]]+\]\(docs\/preview-multiscreen\.webp\)/);
+    assert.ok(text.indexOf('docs/preview-multiscreen.webp') < text.indexOf('## Requirements')
+      || text.indexOf('docs/preview-multiscreen.webp') < text.indexOf('## 环境与兼容性'));
+    assert.ok(text.includes('https://github.com/DNXB-GO/siyuan-ascii-sharks'));
+    assert.match(text, /appName: dsh/);
+    assert.match(text, /appName: siyuan/);
+    assert.doesNotMatch(text, /hardcodes `47621`|写死为 `47621`/);
   }
 });
