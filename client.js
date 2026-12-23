@@ -2884,6 +2884,14 @@ class OceanEngine {
           height: 100vh !important;
           z-index: 0 !important;
           pointer-events: none !important;
+          /* The canvas is rendered through the document portal. DSH marks
+             every body-level portal child as -webkit-app-region: no-drag to
+             keep portalled UI out of window dragging. Electron's app-region
+             is geometric and ignores pointer-events, so a full-window canvas
+             would otherwise cancel the title-bar drag regions underneath it.
+             Restore the initial (non-region) value for this pointer-transparent
+             layer so drag rows inside #root keep working. */
+          -webkit-app-region: initial !important;
           display: block !important;
           opacity: ${sharkOpacity} !important;
           font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace !important;

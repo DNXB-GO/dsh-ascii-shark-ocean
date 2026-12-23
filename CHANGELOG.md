@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.3 — restore title-bar window dragging
+
+- The full-window backdrop Canvas is mounted through DSH's document portal.
+  DSH marks every body-level portal child as `-webkit-app-region: no-drag` so
+  portalled controls do not drag the window. Electron app-region geometry
+  ignored our `pointer-events: none`, so the canvas cancelled the title-bar
+  drag rows underneath while the plugin was enabled.
+- The backdrop Canvas now explicitly restores
+  `-webkit-app-region: initial !important`, removing itself from the window
+  drag geometry while keeping pointer events disabled. Title-bar dragging and
+  all native no-drag controls are handled by DSH again.
+- Added a regression assertion for the backdrop app-region rule. No visual,
+  sync, configuration or compatibility changes.
+
 ## 1.3.2 — real-engine preview and SiYuan interop docs
 
 - Added the unchanged `preview-multiscreen.webp` from the sibling SiYuan

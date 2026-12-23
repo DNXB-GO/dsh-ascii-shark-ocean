@@ -152,6 +152,12 @@ test('generated host styles are namespaced and include the pinned host-shell sel
   assert.match(dark, /rgba\(22, 22, 26, 0\.75\)/);
   assert.match(light, /opacity: 0\.50 !important/);
   assert.match(light, /#dsh-ascii-shark-ocean-plugin-canvas/);
+  assert.match(light, /-webkit-app-region: initial !important/);
+  assert.equal(
+    (light.match(/#dsh-ascii-shark-ocean-plugin-canvas \{[\s\S]*?\}/) || [''])[0]
+      .includes('-webkit-app-region: initial !important'),
+    true,
+  );
   assert.match(light, /data-shell-overlay/);
   assert.match(light, /data-shell-bottom/);
   assert.match(light, /data-conversation-content/);
