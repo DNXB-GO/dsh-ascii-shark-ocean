@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.4 — DSH 0.4.0-rc.1 compatibility
+
+- The 0.3.x-only semver range rejected DSH 0.4.0-rc.1 as incompatible. Widened
+  `engines.dsh` to `^0.3.0-rc.3 || ^0.4.0-rc.1`, preserving the 0.3 line while
+  admitting 0.4.x and its prereleases. 0.5.0 remains excluded.
+- Widened the schemastery peer range from `~3.20.1` to `^3.20.1` for the 3.21.0
+  installed by DSH 0.4.0-rc.1. No peer mismatch warning is needed for the
+  tested Host schema API; the plugin uses the same Config APIs as before.
+- Checked the applicable rc.4 → alpha.1 → alpha.2 → alpha.3 upgrade guides:
+  none changes the slots, theme hook, document portal, config forms, locale,
+  effect lifecycle or loader volatile-update surface used by this plugin.
+  Verified the real 0.4.0-rc.1 client and Host after the range update; runtime
+  code is unchanged.
+
 ## 1.3.3 — restore title-bar window dragging
 
 - The full-window backdrop Canvas is mounted through DSH's document portal.

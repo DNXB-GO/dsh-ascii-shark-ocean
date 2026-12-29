@@ -11,9 +11,9 @@ import {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expectedName = 'dsh-ascii-shark-ocean';
-// ^0.3.0-rc.3 accepts the verified rc.3/rc.4 releases and later 0.3.x
-// versions; 0.4.0 remains outside the tested compatibility line.
-const supportedDsh = '^0.3.0-rc.3';
+// Both 0.3.x and 0.4.x are supported. rc.3, rc.4 and 0.4.0-rc.1 are verified;
+// the union also accepts later prereleases/patches in those lines, not 0.5.
+const supportedDsh = '^0.3.0-rc.3 || ^0.4.0-rc.1';
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 
 const fail = (message) => { throw new Error(message); };

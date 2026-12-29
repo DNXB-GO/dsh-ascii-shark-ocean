@@ -39,7 +39,8 @@ function loadInternals() {
 
 test('public identity is independent and the committed bundle is fresh', async () => {
   assert.equal(manifest.name, 'dsh-ascii-shark-ocean');
-  assert.equal(manifest.engines.dsh, '^0.3.0-rc.3');
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.3 || ^0.4.0-rc.1');
+  assert.equal(manifest.peerDependencies['@deepseek-ai/schemastery'], '^3.20.1');
   assert.notEqual(manifest.private, true);
   assert.match(manifest.repository.url, /DNXB-GO\/dsh-ascii-shark-ocean/);
   const client = await readFile(resolve(root, 'client.js'), 'utf8');

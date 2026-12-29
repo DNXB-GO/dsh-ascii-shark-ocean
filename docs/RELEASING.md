@@ -9,10 +9,11 @@ this project.
 
 1. Make sure the target DSH version in `package.json` → `engines.dsh` has been
    installed and checked in a clean profile, including settings save,
-   reload persistence and disable cleanup. The range is `^0.3.0-rc.3`: rc.3
-   and rc.4 are verified and later 0.3.x releases remain admitted, so recheck
-   the UI on a new DSH minor rather than pinning an exact patch. Do not claim a
-   newly verified version in the README before repeating that check.
+   reload persistence and disable cleanup. The range is
+   `^0.3.0-rc.3 || ^0.4.0-rc.1`: rc.3, rc.4 and 0.4.0-rc.1 are verified and
+   later releases in both lines remain admitted, so recheck the UI on a new DSH
+   minor rather than pinning an exact patch. Do not claim a newly verified
+   version in the README before repeating that check.
 2. Update `version` and this release's entry in `CHANGELOG.md` (and both
    README files if behaviour changed).
 3. Run:

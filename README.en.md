@@ -13,7 +13,7 @@ An animated 1024×512 WebP recorded from the real engine (88 frames): four shark
 ## Requirements and compatibility
 
 - This is a DeepSeek Harness bundle rendered by the DSH Web client; DSH Desktop uses the same client.
-- `engines.dsh` is **`^0.3.0-rc.3`**, covering the same `0.3.x` line and admitting later 0.3.x updates. It has been verified on DeepSeek Harness `0.3.0-rc.3` and `0.3.0-rc.4`; `0.4.0` and newer are outside the declared range and require a fresh compatibility pass.
+- `engines.dsh` is **`^0.3.0-rc.3 || ^0.4.0-rc.1`**, supporting the `0.3.x` and `0.4.x` lines and their later updates. It has been verified on DeepSeek Harness `0.3.0-rc.3`, `0.3.0-rc.4` and `0.4.0-rc.1`; `0.5.0` and newer are outside the declared range and require a fresh compatibility pass.
 - There is no telemetry and no remote resource. Sync is off by default and only uses loopback addresses; nothing is sent to a remote server.
 
 ## Install
@@ -83,7 +83,7 @@ Leave sync off unless you need it.
 
 ## Known limitations
 
-- To reveal the canvas, the plugin temporarily overrides some host backgrounds while enabled; React unmount restores them when the plugin is disabled. It has been verified on DSH `0.3.0-rc.3` and `0.3.0-rc.4`. Later 0.3.x releases are admitted by the range, but host upgrades can still change internal DOM and CSS Modules names; please report any breakage.
+- To reveal the canvas, the plugin temporarily overrides some host backgrounds while enabled; React unmount restores them when the plugin is disabled. It has been verified on DSH `0.3.0-rc.3`, `0.3.0-rc.4` and `0.4.0-rc.1`. Later `0.3.x`/`0.4.x` releases are admitted by the range, but host upgrades can still change internal DOM and CSS Modules names; please report any breakage.
 - Moving characters behind a translucent reading area can reduce contrast. Raise `paperOpacity` or disable the plugin if that hurts your theme or font settings. Check readability with the theme and font sizes you use.
 - Window visibility, `prefers-reduced-motion`, resizes and teardown are handled by the engine observers, effect cleanup and this plugin's teardown path. Reduced motion keeps a still frame instead of animating.
 - The sync server is an experimental feature for a trusted local machine, with no cross-machine transport, identity check or high-availability guarantee. Its protocol and default port can change with the local theme daemon.
